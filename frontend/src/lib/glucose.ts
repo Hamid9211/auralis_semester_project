@@ -129,3 +129,44 @@ export function toReadingPayload(values: ReadingFormValues): ReadingPayload {
     measured_at: toIsoWithOffset(values.measured_at) ?? values.measured_at,
   }
 }
+
+export function contextLabel(context: ReadingContext): string {
+  return READING_CONTEXTS.find((c) => c.value === context)?.label ?? context
+}
+
+/** Query range of GET /api/glucose, ISO 8601 with offset. */
+export interface DateRange {
+  start?: string
+  end?: string
+}
+
+const DATE_INPUT = /^(\d{4})-(\d{2})-(\d{2})$/
+
+function parseDateInput(value: string, endOfDay: boolean): Date | null {
+  const match = DATE_INPUT.exec(value)
+  if (!match) {
+    return null
+  }
+  const [year, month, day] = match.slice(1).map(Number)
+  const date = endOfDay ? new Date(year, month - 1, day, 23, 59, 59) : new Date(year, month - 1, day)
+  return date.getMonth() === month - 1 && date.getDate() === day ? date : null
+}
+
+/**
+ * Turn the filter's "YYYY-MM-DD" inputs into a range covering whole local days:
+ * start at 00:00:00 and end at 23:59:59, both with the local offset.
+ */
+export function toDateRange(startDate: string, endDate: string): { range?: DateRange; error?: string } {
+  const start = startDate ? parseDateInput(startDate, false) : undefined
+  const end = endDate ? parseDateInput(endDate, true) : undefined
+  if (start === null || end === null) {
+    return { error: 'Enter valid dates.' }
+  }
+  if (start && end && start > end) {
+    return { error: 'The start date must be on or before the end date.' }
+  }
+  const range: DateRange = {}
+  if (start) range.start = formatIsoWithOffset(start)
+  if (end) range.end = formatIsoWithOffset(end)
+  return { range }
+}
