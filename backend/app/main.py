@@ -20,6 +20,7 @@ from app.api.glucose import router as glucose_router
 from app.api.health import router as health_router
 from app.api.meals import router as meals_router
 from app.api.reports import router as reports_router
+from app.api.trends import router as trends_router
 from app.core.config import Settings
 from app.core.logging_config import configure_logging, get_logger
 from app.domain.lab_reports import ExplanationGenerator, TextExtractor
@@ -117,4 +118,5 @@ def create_app(settings: Settings | None = None, *,
     app.include_router(reports_router, prefix=API_PREFIX)
     app.include_router(glucose_router, prefix=API_PREFIX)
     app.include_router(meals_router, prefix=API_PREFIX)
+    app.include_router(trends_router, prefix=API_PREFIX)
     return app
