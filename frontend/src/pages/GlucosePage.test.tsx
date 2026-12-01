@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, stubApi, type MockRequest } from '../test/apiMock'
@@ -114,5 +114,118 @@ describe('GlucosePage logging form (NFR-05)', () => {
     await user.keyboard('110{Enter}')
 
     expect(await screen.findByText('A reading cannot be dated in the future.')).toBeInTheDocument()
+  })
+})
+
+const READINGS = [
+  { id: 8, value_mg_dl: 182, measured_at: '2026-12-02T03:30:00Z', context: 'after_meal' },
+  { id: 7, value_mg_dl: 96, measured_at: '2026-12-01T02:00:00Z', context: 'fasting' },
+]
+
+describe('GlucosePage readings list', () => {
+  it('lists readings newest first as the API returns them', async () => {
+    stubApi({ 'GET /glucose': () => jsonResponse(200, READINGS) })
+
+    render(<GlucosePage />)
+
+    const list = await screen.findByRole('list', { name: 'Readings' })
+    const items = within(list).getAllByRole('listitem')
+    expect(items).toHaveLength(2)
+    expect(items[0]).toHaveTextContent('182 mg/dL')
+    expect(items[0]).toHaveTextContent('After meal')
+    expect(items[1]).toHaveTextContent('96 mg/dL')
+    expect(items[1]).toHaveTextContent('Fasting')
+  })
+
+  it('says so when there are no readings', async () => {
+    stubApi({ 'GET /glucose': () => jsonResponse(200, []) })
+
+    render(<GlucosePage />)
+
+    expect(await screen.findByText('No readings yet.')).toBeInTheDocument()
+  })
+
+  it('deletes a reading (204) and then reloads the list', async () => {
+    let current = READINGS
+    const api = stubApi({
+      'GET /glucose': () => jsonResponse(200, current),
+      'DELETE /glucose/:id': () => {
+        current = READINGS.filter((r) => r.id !== 7)
+        return jsonResponse(204)
+      },
+    })
+    const user = userEvent.setup()
+    render(<GlucosePage />)
+
+    await user.click(await screen.findByRole('button', { name: 'Delete 96 mg/dL reading' }))
+
+    await waitFor(() => expect(screen.queryByText('96 mg/dL')).not.toBeInTheDocument())
+    expect(api.calls('DELETE', '/glucose/7')).toHaveLength(1)
+    expect(api.calls('GET', '/glucose').length).toBeGreaterThanOrEqual(2)
+    expect(screen.getByText('182 mg/dL')).toBeInTheDocument()
+  })
+
+  it('shows the error when a delete fails', async () => {
+    stubApi({
+      'GET /glucose': () => jsonResponse(200, READINGS),
+      'DELETE /glucose/:id': () => jsonResponse(404, { error: { code: 'not_found', message: 'Reading 7 not found.' } }),
+    })
+    const user = userEvent.setup()
+    render(<GlucosePage />)
+
+    await user.click(await screen.findByRole('button', { name: 'Delete 96 mg/dL reading' }))
+
+    expect(await screen.findByText('Reading 7 not found.')).toBeInTheDocument()
+  })
+
+  it('filters by start and end date and clears the filter', async () => {
+    const api = stubApi({ 'GET /glucose': () => jsonResponse(200, READINGS) })
+    const user = userEvent.setup()
+    render(<GlucosePage />)
+    await screen.findByRole('list', { name: 'Readings' })
+
+    await user.type(screen.getByLabelText('From'), '2026-11-01')
+    await user.type(screen.getByLabelText('To'), '2026-11-30')
+    await user.click(screen.getByRole('button', { name: 'Apply filter' }))
+
+    await waitFor(() => {
+      const last = api.calls('GET', '/glucose').at(-1)!
+      expect(last.url.searchParams.get('start')).toMatch(/^2026-11-01T00:00:00[+-]\d{2}:\d{2}$/)
+      expect(last.url.searchParams.get('end')).toMatch(/^2026-11-30T23:59:59[+-]\d{2}:\d{2}$/)
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Clear filter' }))
+
+    await waitFor(() => {
+      const last = api.calls('GET', '/glucose').at(-1)!
+      expect(last.url.search).toBe('')
+    })
+    expect(screen.getByLabelText('From')).toHaveValue('')
+  })
+
+  it('does not send a filter whose start is after its end', async () => {
+    const api = stubApi({ 'GET /glucose': () => jsonResponse(200, READINGS) })
+    const user = userEvent.setup()
+    render(<GlucosePage />)
+    await screen.findByRole('list', { name: 'Readings' })
+    const before = api.calls('GET', '/glucose').length
+
+    await user.type(screen.getByLabelText('From'), '2026-12-02')
+    await user.type(screen.getByLabelText('To'), '2026-12-01')
+    await user.click(screen.getByRole('button', { name: 'Apply filter' }))
+
+    expect(await screen.findByText('The start date must be on or before the end date.')).toBeInTheDocument()
+    expect(api.calls('GET', '/glucose')).toHaveLength(before)
+  })
+
+  it('reloads the list after a reading is saved', async () => {
+    const api = stubApi({ 'GET /glucose': () => jsonResponse(200, []), 'POST /glucose': savedReading })
+    const user = userEvent.setup()
+    render(<GlucosePage />)
+    await screen.findByText('No readings yet.')
+
+    await user.keyboard('110{Enter}')
+
+    await waitFor(() => expect(api.calls('GET', '/glucose')).toHaveLength(2))
   })
 })

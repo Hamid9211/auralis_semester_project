@@ -3,7 +3,9 @@ import {
   MAX_GLUCOSE_MG_DL,
   MIN_GLUCOSE_MG_DL,
   READING_CONTEXTS,
+  contextLabel,
   defaultReadingForm,
+  toDateRange,
   toIsoWithOffset,
   toLocalInputValue,
   toReadingPayload,
@@ -129,5 +131,46 @@ describe('toReadingPayload', () => {
     expect(payload.context).toBe('after_meal')
     expect(payload.measured_at).toMatch(/^2026-12-02T08:00:00/)
     expect(payload.measured_at).toMatch(OFFSET)
+  })
+})
+
+describe('contextLabel', () => {
+  it('shows the label of a context', () => {
+    expect(contextLabel('before_meal')).toBe('Before meal')
+    expect(contextLabel('bedtime')).toBe('Bedtime')
+  })
+})
+
+describe('toDateRange (readings filter)', () => {
+  it('returns no range when both dates are empty', () => {
+    expect(toDateRange('', '')).toEqual({ range: {} })
+  })
+
+  it('starts at local midnight and ends at the last second of the end day, with offsets', () => {
+    const { range, error } = toDateRange('2026-11-01', '2026-11-30')
+
+    expect(error).toBeUndefined()
+    expect(range?.start).toMatch(/^2026-11-01T00:00:00[+-]\d{2}:\d{2}$/)
+    expect(range?.end).toMatch(/^2026-11-30T23:59:59[+-]\d{2}:\d{2}$/)
+    expect(new Date(range!.start!).getTime()).toBe(new Date(2026, 10, 1).getTime())
+  })
+
+  it('allows only a start or only an end', () => {
+    expect(toDateRange('2026-11-01', '').range).toEqual({ start: expect.stringMatching(/^2026-11-01T00:00:00/) })
+    expect(toDateRange('', '2026-11-30').range).toEqual({ end: expect.stringMatching(/^2026-11-30T23:59:59/) })
+  })
+
+  it('accepts the same day as start and end', () => {
+    expect(toDateRange('2026-12-02', '2026-12-02').error).toBeUndefined()
+  })
+
+  it('rejects a start after the end', () => {
+    expect(toDateRange('2026-12-02', '2026-12-01')).toEqual({
+      error: 'The start date must be on or before the end date.',
+    })
+  })
+
+  it('rejects a date that is not valid', () => {
+    expect(toDateRange('2026-02-31', '')).toEqual({ error: 'Enter valid dates.' })
   })
 })
