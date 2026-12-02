@@ -95,7 +95,7 @@ The team has three members; each owns modules (SE423) and SQA deliverables (SE43
 Independence rules:
 
 - **Every deliverable is reviewed by a member other than its lead**, through a pull request into `dev`. The rulesets on `dev` and `main` require one approval and block merging without it; since PR #16 every merged PR has a non-author approval (`gqm.md`, M3.1).
-- **The audit and CAPA closure are led by Ahmad Uzair Shah** because he owns the fewest CAPA items (CA-02, CA-03, CA-04, CA-07, CA-08). He does not close his own items; for those, another member verifies the closure evidence.
+- **The audit and CAPA closure are led by Ahmad Uzair Shah**, who owns few of the items he audits: 5 of 19 (CA-02, CA-03, CA-04, CA-07, CA-08), against 13 owned by Muhammad Hamid Quyyum and 1 (CA-18) by Muhammad Abubakar. He does not close his own five; Muhammad Abubakar verifies their closure evidence.
 - A member never verifies their own CAPA: in M2, Abubakar verified Hamid's INS-01 rework (CA-11 to CA-17).
 - A tester from the paired team carries out VA-07, so the README is checked by someone who did not write it.
 
