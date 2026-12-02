@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode } from 'react'
+import { useId, type InputHTMLAttributes, type ReactNode, type Ref } from 'react'
 import { cn } from '../../lib/cn'
 import { Field } from './Field'
 import { CONTROL_CLASSES, controlStateClasses } from './fieldStyles'
@@ -9,6 +9,8 @@ export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   /** Field error from useFieldErrors().errorFor(name). */
   error?: string
   wrapperClassName?: string
+  /** React 19 passes ref as a normal prop; it reaches the <input>. */
+  ref?: Ref<HTMLInputElement>
 }
 
 export function Input({ label, hint, error, id, className, wrapperClassName, ...props }: InputProps) {
