@@ -1,0 +1,13 @@
+# Maps every author identity in the history to one canonical name and email per member,
+# so git shortlog, git blame and the GQM commit counts show each person once.
+# Format: Canonical Name <canonical@email> Commit Name <commit@email>
+
+# Muhammad Abubakar
+Muhammad Abubakar <mahottaabubakar@gmail.com> abubakar <mahottaabubakar@gmail.com>
+Muhammad Abubakar <mahottaabubakar@gmail.com> Mahotta <151768186+Mahotta@users.noreply.github.com>
+
+# Muhammad Hamid Quyyum
+Muhammad Hamid Quyyum <hamidquyyum0@gmail.com> Muhammad Hamid Quyyum <154089018+Hamid9211@users.noreply.github.com>
+
+# Ahmad Uzair Shah (one identity; listed so every member is covered)
+Ahmad Uzair Shah <ahmaaduzaaair@gmail.com>
