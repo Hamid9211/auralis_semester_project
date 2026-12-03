@@ -305,3 +305,127 @@ describe('MealsPage meal builder (FR-ML-02, FR-ML-03)', () => {
     expect(api.calls('POST', '/meals')).toHaveLength(0)
   })
 })
+
+const DAILY_TOTALS = [
+  { day: '2026-11-27', carbs_g: 180, calories_kcal: 1500, meal_count: 3 },
+  { day: '2026-11-28', carbs_g: 210.5, calories_kcal: 1700, meal_count: 4 },
+  { day: '2026-11-29', carbs_g: 95, calories_kcal: 900, meal_count: 2 },
+  { day: '2026-11-30', carbs_g: 160, calories_kcal: 1450, meal_count: 3 },
+  { day: '2026-12-01', carbs_g: 230, calories_kcal: 1900, meal_count: 4 },
+  { day: '2026-12-02', carbs_g: 140, calories_kcal: 1200, meal_count: 3 },
+  { day: '2026-12-03', carbs_g: 67.5, calories_kcal: 300, meal_count: 1 },
+]
+
+function meal(id: number, mealType: string, eatenAt: string, portion = 1.5) {
+  const food = FOODS[0]
+  const carbs = food.carbs_g * portion
+  const calories = food.calories_kcal * portion
+  return {
+    id,
+    meal_type: mealType,
+    eaten_at: eatenAt,
+    items: [{ food, portion, carbs_g: carbs, calories_kcal: calories }],
+    total_carbs_g: carbs,
+    total_calories_kcal: calories,
+  }
+}
+
+function reading(id: number, value: number, measuredAt: string) {
+  return { id, value_mg_dl: value, measured_at: measuredAt, context: 'after_meal' }
+}
+
+describe('MealsPage daily totals and meal impact (FR-ML-04, FR-ML-05)', () => {
+  it('draws the 7-day bar chart of daily carbs, one bar per day', async () => {
+    const api = stubMealsApi({ 'GET /meals/daily-totals': () => jsonResponse(200, DAILY_TOTALS) })
+
+    const { container } = render(<MealsPage />)
+
+    const chart = await screen.findByRole('region', { name: 'Carbs per day' })
+    await waitFor(() => expect(chart.querySelectorAll('.recharts-bar-rectangle')).toHaveLength(7))
+    expect(chart.querySelector('svg.recharts-surface')).not.toBeNull()
+    expect(container.querySelectorAll('svg.recharts-surface')).toHaveLength(1)
+    expect(api.calls('GET', '/meals/daily-totals')[0].url.searchParams.get('days')).toBe('7')
+  })
+
+  it('shows a message and no chart when no meals were logged in 7 days', async () => {
+    const empty = DAILY_TOTALS.map((d) => ({ ...d, carbs_g: 0, calories_kcal: 0, meal_count: 0 }))
+    stubMealsApi({ 'GET /meals/daily-totals': () => jsonResponse(200, empty) })
+
+    render(<MealsPage />)
+
+    const chart = await screen.findByRole('region', { name: 'Carbs per day' })
+    expect(await within(chart).findByText('No meals in the last 7 days.')).toBeInTheDocument()
+    expect(chart.querySelector('svg.recharts-surface')).toBeNull()
+  })
+
+  it("lists today's meals from local midnight with their totals", async () => {
+    const api = stubMealsApi({
+      'GET /meals': () => jsonResponse(200, [meal(5, 'lunch', new Date().toISOString())]),
+    })
+
+    render(<MealsPage />)
+
+    const today = await screen.findByRole('region', { name: "Today's meals" })
+    expect(await within(today).findByText('Lunch')).toBeInTheDocument()
+    expect(today).toHaveTextContent('Boiled rice × 1.5')
+    expect(today).toHaveTextContent('67.5 g carbs')
+    expect(today).toHaveTextContent('300 kcal')
+    const start = api.calls('GET', '/meals')[0].url.searchParams.get('start')
+    expect(start).toMatch(/T00:00:00[+-]\d{2}:\d{2}$/)
+  })
+
+  it('shows a red "High after meal" badge only for is_high meals', async () => {
+    const api = stubMealsApi({
+      'GET /meals/impact': () =>
+        jsonResponse(200, [
+          { meal: meal(1, 'lunch', '2026-12-03T08:00:00Z'), reading: reading(11, 212, '2026-12-03T09:30:00Z'), is_high: true },
+          { meal: meal(2, 'breakfast', '2026-12-03T03:00:00Z'), reading: reading(12, 140, '2026-12-03T04:30:00Z'), is_high: false },
+          { meal: meal(3, 'snack', '2026-12-02T11:00:00Z'), reading: null, is_high: false },
+        ]),
+    })
+
+    render(<MealsPage />)
+
+    const impact = await screen.findByRole('region', { name: 'Meal impact' })
+    const items = await within(impact).findAllByRole('listitem')
+    expect(items).toHaveLength(3)
+
+    const badge = within(items[0]).getByText('High after meal')
+    expect(badge).toHaveClass('bg-red-50', 'text-red-700')
+    expect(items[0]).toHaveTextContent('212 mg/dL')
+
+    expect(within(items[1]).queryByText('High after meal')).not.toBeInTheDocument()
+    expect(items[1]).toHaveTextContent('140 mg/dL')
+    expect(within(items[2]).queryByText('High after meal')).not.toBeInTheDocument()
+    expect(items[2]).toHaveTextContent('No after-meal reading')
+
+    expect(screen.getAllByText('High after meal')).toHaveLength(1)
+    expect(api.calls('GET', '/meals/impact')[0].url.searchParams.get('days')).toBe('7')
+  })
+
+  it('reloads the chart and both lists after a meal is saved', async () => {
+    const api = stubMealsApi()
+    const user = userEvent.setup()
+    render(<MealsPage />)
+    await waitFor(() => expect(api.calls('GET', '/meals/impact')).toHaveLength(1))
+
+    await addFood(user, 'rice', 'Boiled rice')
+    await user.click(screen.getByRole('button', { name: 'Save meal' }))
+
+    await waitFor(() => expect(api.calls('GET', '/meals/daily-totals')).toHaveLength(2))
+    expect(api.calls('GET', '/meals')).toHaveLength(2)
+    expect(api.calls('GET', '/meals/impact')).toHaveLength(2)
+  })
+
+  it('shows the API error when the totals cannot be loaded', async () => {
+    stubMealsApi({
+      'GET /meals/daily-totals': () =>
+        jsonResponse(422, { error: { code: 'invalid_meal', message: 'The period must be 1 to 30 days.' } }),
+    })
+
+    render(<MealsPage />)
+
+    const chart = await screen.findByRole('region', { name: 'Carbs per day' })
+    expect(await within(chart).findByRole('alert')).toHaveTextContent('The period must be 1 to 30 days.')
+  })
+})
