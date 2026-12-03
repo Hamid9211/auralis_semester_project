@@ -21,9 +21,25 @@ Joint semester project for SE423 (Software Construction and Development) and SE4
 
 ## Setup
 
-### Backend
+The commands are for Windows PowerShell; macOS/Linux variants are in the comments. You need two terminals: one for the backend and one for the frontend.
 
-```bash
+### Prerequisites
+
+- Git
+- Python 3.12 or newer (`python --version`)
+- Node.js 20 or newer, with npm (`node -v`)
+
+### 1. Get the code
+
+```powershell
+git clone https://github.com/Hamid9211/auralis_semester_project.git
+cd auralis_semester_project
+git checkout dev                 # the Milestone 3 code (frontend included) is on dev until it is merged into main
+```
+
+### 2. Backend (terminal 1, from the repository root)
+
+```powershell
 cd backend
 python -m venv .venv
 .venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
@@ -32,29 +48,43 @@ copy ..\.env.example ..\.env    # macOS/Linux: cp ../.env.example ../.env
 uvicorn app.main:create_app --factory --reload
 ```
 
-The API runs at http://localhost:8000/api and the interactive docs at http://localhost:8000/docs.
-`GROQ_API_KEY` in `.env` is optional; without it, lab reports use the template explanation.
+If PowerShell refuses to run `activate` ("running scripts is disabled on this system"), run this once and try again:
 
-### Tests and static analysis
-
-```bash
-cd backend
-pytest --cov=app --cov-report=term-missing
-pylint app --fail-under=8.0
-pylint --recursive=y tests --rcfile=tests/.pylintrc   # once the static-analysis fixes are merged
+```powershell
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request.
+The API runs at http://localhost:8000/api and the interactive docs at http://localhost:8000/docs. Leave this terminal running.
+`GROQ_API_KEY` in `.env` is optional; without it, lab reports use the template explanation.
 
-### Frontend (Milestone 3)
+### 3. Frontend (terminal 2, from the repository root)
 
-`frontend/` is still empty. Once it is set up:
-
-```bash
+```powershell
 cd frontend
+copy .env.example .env           # optional; only needed if the API is not at http://localhost:8000/api (macOS/Linux: cp .env.example .env)
 npm install
 npm run dev                      # http://localhost:5173
 ```
+
+### 4. Check it works
+
+Open http://localhost:5173. The dot in the top bar is green with the label "API online". Log a glucose reading on the Glucose page and it appears in the list and on the Trends page.
+
+### Tests and static analysis
+
+In a new terminal, from the repository root (activate the venv first, or `pytest` will fail with `No module named 'fastapi'`):
+
+```powershell
+cd backend
+.venv\Scripts\activate          # macOS/Linux: source .venv/bin/activate
+pytest --cov=app --cov-report=term-missing
+pylint app --fail-under=8.0
+pylint --recursive=y tests --rcfile=tests/.pylintrc
+```
+
+Frontend checks, from `frontend/`: `npm run lint`, `npm test -- --run`, `npm run build`.
+
+CI (`.github/workflows/ci.yml`) runs the same checks on every push and pull request.
 
 ## Project structure
 
