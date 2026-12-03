@@ -4,14 +4,14 @@ A web-based diabetes self-management system for patients: log glucose readings, 
 
 Joint semester project for SE423 (Software Construction and Development) and SE431 (Software Quality Assurance), GIKI. Team: Code Wizards.
 
-| Module | Owner | Status (Milestone 2) |
+| Module | Owner | Status (Milestone 3) |
 |---|---|---|
 | Core architecture (settings, errors, database, CI) | Muhammad Hamid Quyyum | Done |
 | M1 Glucose Logging | Muhammad Abubakar | Done |
 | M2 Health Trend Analysis (Strategy pattern) | Muhammad Abubakar | Done |
 | M3 Meal and Nutrition Logging | Ahmad Uzair Shah | Done |
 | M4 Medical Report Analyzer (Factory Method, Adapter, async workers) | Muhammad Hamid Quyyum | Done |
-| React frontend | All members | Planned for Milestone 3 |
+| React frontend | All members (each owns their module's pages) | In progress: layout, Glucose and Trends done; Meals and Lab reports to come |
 
 ## Tech stack
 
@@ -98,10 +98,17 @@ backend/
     infrastructure/  SQLAlchemy repositories, PyMuPDF and Groq adapters, explanation factory
     main.py          application factory (composition root)
   tests/             pytest suite; *_fakes.py hold in-memory test doubles; fixtures/ holds sample PDFs
-frontend/            React app (Milestone 3)
+frontend/            React app (Vite, TypeScript, Tailwind CSS, Recharts)
+  src/
+    api/             typed API client and one module per backend resource
+    components/      layout, health dot, shared UI components, page parts
+    hooks/           shared hooks (e.g. useFieldErrors)
+    lib/             pure logic, unit-tested with Vitest
+    pages/           one page per module
 docs/
   ai-usage-log.md    AI usage log (required by the course guidelines)
   m2/                Milestone 2 design and quality documents (thread-safety strategy)
+  m3/                Milestone 3 quality records (basis paths, fault seeding, GQM, SQAP, VA-07)
 ```
 
 Dependencies point inwards: `api -> services -> domain <- infrastructure`.
