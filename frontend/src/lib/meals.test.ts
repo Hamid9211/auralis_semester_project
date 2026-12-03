@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_PORTION, MIN_PORTION, PORTION_STEP, clampPortion, stepPortion } from './meals'
+import {
+  MAX_PORTION,
+  MAX_SEARCH_LENGTH,
+  MIN_PORTION,
+  PORTION_STEP,
+  SEARCH_DELAY_MS,
+  clampPortion,
+  stepPortion,
+  toSearchQuery,
+} from './meals'
 
 describe('portion limits (FR-ML-02, NFR-06)', () => {
   it('match the backend: 0.5 to 3 servings in steps of 0.5', () => {
@@ -51,5 +60,29 @@ describe('stepPortion', () => {
   it('stops at the upper boundary', () => {
     expect(stepPortion(3, 1)).toBe(3)
     expect(stepPortion(2.5, 1)).toBe(3)
+  })
+})
+
+describe('food search text (FR-ML-01)', () => {
+  it('waits 200 ms and allows 1 to 50 characters, like the backend', () => {
+    expect(SEARCH_DELAY_MS).toBe(200)
+    expect(MAX_SEARCH_LENGTH).toBe(50)
+  })
+
+  it.each(['', ' ', '   \t '])('ignores empty text %j', (text) => {
+    expect(toSearchQuery(text)).toBeNull()
+  })
+
+  it('trims the text', () => {
+    expect(toSearchQuery('  rice ')).toBe('rice')
+  })
+
+  it('accepts 1 and 50 characters', () => {
+    expect(toSearchQuery('r')).toBe('r')
+    expect(toSearchQuery('r'.repeat(50))).toBe('r'.repeat(50))
+  })
+
+  it('ignores more than 50 characters', () => {
+    expect(toSearchQuery('r'.repeat(51))).toBeNull()
   })
 })
