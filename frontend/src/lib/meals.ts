@@ -21,3 +21,14 @@ export function clampPortion(portion: number): number {
 export function stepPortion(portion: number, direction: 1 | -1): number {
   return clampPortion(portion + direction * PORTION_STEP)
 }
+
+/** Wait this long after the last key press before searching (FR-ML-01). */
+export const SEARCH_DELAY_MS = 200
+export const MAX_SEARCH_LENGTH = 50
+export const MAX_SUGGESTIONS = 10
+
+/** The text to send as ?q=, or null when it must not be searched (empty or too long). */
+export function toSearchQuery(text: string): string | null {
+  const query = text.trim()
+  return query && query.length <= MAX_SEARCH_LENGTH ? query : null
+}

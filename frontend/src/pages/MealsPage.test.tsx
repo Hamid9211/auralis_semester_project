@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { jsonResponse, stubApi, type MockRequest } from '../test/apiMock'
@@ -48,19 +48,20 @@ describe('PortionStepper', () => {
   })
 })
 
+// Fake-timer tests type with fireEvent: userEvent waits on a timer that Testing Library
+// only advances under Jest, so it would hang under Vitest fake timers.
 describe('FoodSearch (FR-ML-01)', () => {
   it('searches only after 200 ms without typing', async () => {
     vi.useFakeTimers()
     const api = stubApi({ 'GET /foods': searchFoods })
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<FoodSearch onSelect={vi.fn()} />)
     const input = screen.getByLabelText('Search food')
 
-    await user.type(input, 'ri')
+    fireEvent.change(input, { target: { value: 'ri' } })
     await act(() => vi.advanceTimersByTimeAsync(199))
     expect(api.calls('GET', '/foods')).toHaveLength(0)
 
-    await user.type(input, 'c') // typing again restarts the wait
+    fireEvent.change(input, { target: { value: 'ric' } }) // typing again restarts the wait
     await act(() => vi.advanceTimersByTimeAsync(199))
     expect(api.calls('GET', '/foods')).toHaveLength(0)
 
@@ -75,10 +76,9 @@ describe('FoodSearch (FR-ML-01)', () => {
   it('does not search for empty or blank text', async () => {
     vi.useFakeTimers()
     const api = stubApi({ 'GET /foods': searchFoods })
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<FoodSearch onSelect={vi.fn()} />)
 
-    await user.type(screen.getByLabelText('Search food'), '   ')
+    fireEvent.change(screen.getByLabelText('Search food'), { target: { value: '   ' } })
     await act(() => vi.advanceTimersByTimeAsync(1000))
 
     expect(api.calls('GET', '/foods')).toHaveLength(0)
@@ -88,10 +88,9 @@ describe('FoodSearch (FR-ML-01)', () => {
   it('does not search for more than 50 characters and says why', async () => {
     vi.useFakeTimers()
     const api = stubApi({ 'GET /foods': searchFoods })
-    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
     render(<FoodSearch onSelect={vi.fn()} />)
 
-    await user.type(screen.getByLabelText('Search food'), 'r'.repeat(51))
+    fireEvent.change(screen.getByLabelText('Search food'), { target: { value: 'r'.repeat(51) } })
     await act(() => vi.advanceTimersByTimeAsync(1000))
 
     expect(api.calls('GET', '/foods')).toHaveLength(0)
