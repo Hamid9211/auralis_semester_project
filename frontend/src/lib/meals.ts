@@ -4,7 +4,7 @@
  */
 
 import type { FieldErrorMap } from './fieldErrors'
-import { parseLocalInput, toIsoWithOffset } from './glucose'
+import { formatIsoWithOffset, parseLocalInput, toIsoWithOffset } from './glucose'
 
 export const MIN_PORTION = 0.5
 export const MAX_PORTION = 3
@@ -63,7 +63,7 @@ export interface NutritionTotals {
 }
 
 /** Round to one decimal, as the backend does for totals. */
-function round1(value: number): number {
+export function round1(value: number): number {
   return Math.round(value * 10) / 10
 }
 
@@ -130,4 +130,12 @@ export function toMealPayload(mealType: MealType, eatenAt: string, items: readon
     eaten_at: toIsoWithOffset(eatenAt) ?? eatenAt,
     items: items.map(({ food, portion }) => ({ food_id: food.id, portion })),
   }
+}
+
+/** Period of the daily totals chart and the meal impact list (FR-ML-04, FR-ML-05). */
+export const SUMMARY_DAYS = 7
+
+/** Local midnight of the given day as ISO 8601 with offset, the start of "today's meals". */
+export function startOfDayIso(now: Date = new Date()): string {
+  return formatIsoWithOffset(new Date(now.getFullYear(), now.getMonth(), now.getDate()))
 }

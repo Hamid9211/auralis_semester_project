@@ -1,5 +1,17 @@
-import { useEffect, useRef, useState, type SubmitEvent } from 'react'
-import { createMeal, searchFoods, type Food, type Meal } from '../api/meals'
+import { useEffect, useId, useRef, useState, type ReactNode, type SubmitEvent } from 'react'
+import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import {
+  createMeal,
+  getDailyTotals,
+  getMealImpact,
+  listMeals,
+  searchFoods,
+  type DailyTotal,
+  type Food,
+  type Meal,
+  type MealImpact,
+} from '../api/meals'
+import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
@@ -17,8 +29,12 @@ import {
   MEAL_TYPES,
   MIN_PORTION,
   SEARCH_DELAY_MS,
+  SUMMARY_DAYS,
   itemTotals,
   mealTotals,
+  mealTypeLabel,
+  round1,
+  startOfDayIso,
   stepPortion,
   toMealPayload,
   toSearchQuery,
@@ -362,19 +378,201 @@ function MealBuilder({ onSaved }: { onSaved?: (meal: Meal) => void }) {
   )
 }
 
+interface Loaded<T> {
+  data: T | null
+  error: string | null
+}
+
+/** Load data on mount and again whenever reloadKey changes; keeps old data while reloading. */
+function useLoad<T>(load: () => Promise<T>, reloadKey: number): Loaded<T> {
+  const [state, setState] = useState<Loaded<T>>({ data: null, error: null })
+  useEffect(() => {
+    let active = true
+    load()
+      .then((data) => {
+        if (active) setState({ data, error: null })
+      })
+      .catch((error: unknown) => {
+        if (active) setState((current) => ({ data: current.data, error: messageOf(error) }))
+      })
+    return () => {
+      active = false
+    }
+  }, [load, reloadKey])
+  return state
+}
+
+// Module-level so useLoad sees the same function on every render.
+const loadDailyTotals = () => getDailyTotals(SUMMARY_DAYS)
+const loadMealImpact = () => getMealImpact(SUMMARY_DAYS)
+const loadTodaysMeals = () => listMeals({ start: startOfDayIso() })
+
+const CHART_HEIGHT = 260
+// Size used before the container is measured, and in jsdom where nothing is measured.
+const INITIAL_SIZE = { width: 640, height: CHART_HEIGHT }
+// Daily totals are UTC days ("2026-12-03"), so label them in UTC too.
+const DAY_FORMAT = new Intl.DateTimeFormat(undefined, { weekday: 'short', day: 'numeric', timeZone: 'UTC' })
+const TIME_FORMAT = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
+const DATE_TIME_FORMAT = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+
+function formatDay(day: string): string {
+  return DAY_FORMAT.format(new Date(`${day}T00:00:00Z`))
+}
+
+/** Bar chart of carbs per day (FR-ML-04). */
+function DailyCarbsChart({ totals }: { totals: DailyTotal[] }) {
+  const data = totals.map((t) => ({ ...t, label: formatDay(t.day) }))
+  return (
+    <div className="h-[260px] w-full">
+      <ResponsiveContainer width="100%" height={CHART_HEIGHT} initialDimension={INITIAL_SIZE}>
+        <BarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+          <CartesianGrid vertical={false} stroke="#e2e8f0" strokeDasharray="3 3" />
+          <XAxis dataKey="label" tick={{ fontSize: 12, fill: '#64748b' }} tickLine={false} />
+          <YAxis unit=" g" width={56} tick={{ fontSize: 12, fill: '#64748b' }} tickLine={false} axisLine={false} />
+          <Tooltip
+            cursor={{ fill: '#f1f5f9' }}
+            formatter={(value, _name, item) => [
+              `${value} g (${(item.payload as DailyTotal).meal_count} meals)`,
+              'Carbs',
+            ]}
+          />
+          <Bar dataKey="carbs_g" fill="#0d9488" radius={[4, 4, 0, 0]} maxBarSize={48} isAnimationActive={false} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  )
+}
+
+/** A card that is also a named region, so each part of the page can be found by its title. */
+function Section({ title, description, children }: { title: string; description: string; children: ReactNode }) {
+  const titleId = useId()
+  return (
+    <Card>
+      <section aria-labelledby={titleId}>
+        <CardHeader>
+          <CardTitle id={titleId}>{title}</CardTitle>
+          <CardDescription>{description}</CardDescription>
+        </CardHeader>
+        <CardContent>{children}</CardContent>
+      </section>
+    </Card>
+  )
+}
+
+function LoadState({ loaded, label }: { loaded: Loaded<unknown>; label: string }) {
+  if (loaded.error) {
+    return (
+      <p role="alert" className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">
+        {loaded.error}
+      </p>
+    )
+  }
+  return loaded.data === null ? <p className="py-6 text-center text-sm text-slate-500">Loading {label}…</p> : null
+}
+
+function Empty({ children }: { children: ReactNode }) {
+  return <p className="py-6 text-center text-sm text-slate-500">{children}</p>
+}
+
+function TodaysMeals({ loaded }: { loaded: Loaded<Meal[]> }) {
+  const meals = loaded.data
+  return (
+    <>
+      <LoadState loaded={loaded} label="meals" />
+      {meals && meals.length === 0 && <Empty>No meals logged today yet.</Empty>}
+      {meals && meals.length > 0 && (
+        <ul className="divide-y divide-slate-100">
+          {meals.map((meal) => (
+            <li key={meal.id} className="py-3">
+              <div className="flex items-baseline justify-between gap-3">
+                <span className="text-sm font-medium text-slate-900">{mealTypeLabel(meal.meal_type)}</span>
+                <span className="text-xs text-slate-500">{TIME_FORMAT.format(new Date(meal.eaten_at))}</span>
+              </div>
+              <p className="text-xs text-slate-500">
+                {meal.items.map((item) => `${item.food.name} × ${item.portion}`).join(', ')}
+              </p>
+              <p className="text-sm text-slate-700 tabular-nums">
+                {round1(meal.total_carbs_g)} g carbs · {round1(meal.total_calories_kcal)} kcal
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
+function MealImpactList({ loaded }: { loaded: Loaded<MealImpact[]> }) {
+  const impacts = loaded.data
+  return (
+    <>
+      <LoadState loaded={loaded} label="meal impact" />
+      {impacts && impacts.length === 0 && <Empty>No meals to compare yet.</Empty>}
+      {impacts && impacts.length > 0 && (
+        <ul className="divide-y divide-slate-100">
+          {impacts.map(({ meal, reading, is_high }) => (
+            <li key={meal.id} className="flex items-start justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="text-sm font-medium text-slate-900">{mealTypeLabel(meal.meal_type)}</p>
+                <p className="text-xs text-slate-500">
+                  {DATE_TIME_FORMAT.format(new Date(meal.eaten_at))} · {round1(meal.total_carbs_g)} g carbs
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-col items-end gap-1">
+                {reading ? (
+                  <span className="text-sm text-slate-700 tabular-nums">{reading.value_mg_dl} mg/dL</span>
+                ) : (
+                  <span className="text-xs text-slate-500">No after-meal reading</span>
+                )}
+                {is_high && <Badge tone="danger">High after meal</Badge>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
+  )
+}
+
 // M3 Meal and Nutrition Logging page (owner: Ahmad Uzair Shah). Only the owner edits this file.
 export function MealsPage() {
+  const [reloadKey, setReloadKey] = useState(0)
+  const dailyTotals = useLoad(loadDailyTotals, reloadKey)
+  const todaysMeals = useLoad(loadTodaysMeals, reloadKey)
+  const mealImpact = useLoad(loadMealImpact, reloadKey)
+  const totals = dailyTotals.data
+  const reload = () => setReloadKey((key) => key + 1)
+
   return (
     <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Log a meal</CardTitle>
-          <CardDescription>Search foods, set portions, and see the total before you save. Time defaults to now.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <MealBuilder />
-        </CardContent>
-      </Card>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-start">
+        <Card>
+          <CardHeader>
+            <CardTitle>Log a meal</CardTitle>
+            <CardDescription>Search foods, set portions, and see the total before you save. Time defaults to now.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <MealBuilder onSaved={reload} />
+          </CardContent>
+        </Card>
+        <Section title="Today's meals" description="Meals since midnight, newest first.">
+          <TodaysMeals loaded={todaysMeals} />
+        </Section>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
+        <Section title="Carbs per day" description={`Total carbohydrates of the last ${SUMMARY_DAYS} days.`}>
+          <LoadState loaded={dailyTotals} label="daily totals" />
+          {totals && !totals.some((t) => t.meal_count > 0) && <Empty>No meals in the last {SUMMARY_DAYS} days.</Empty>}
+          {totals && totals.some((t) => t.meal_count > 0) && <DailyCarbsChart totals={totals} />}
+        </Section>
+        <Section
+          title="Meal impact"
+          description={`Meals of the last ${SUMMARY_DAYS} days with the after-meal reading taken within 2 hours.`}
+        >
+          <MealImpactList loaded={mealImpact} />
+        </Section>
+      </div>
     </div>
   )
 }
