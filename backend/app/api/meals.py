@@ -11,6 +11,10 @@ from app.services.meal_service import MealService
 
 router = APIRouter(tags=["meals"])
 
+# Real time zones run from UTC-12:00 to UTC+14:00.
+MIN_TZ_OFFSET_MINUTES = -720
+MAX_TZ_OFFSET_MINUTES = 840
+
 
 def get_meal_service(request: Request) -> MealService:
     """The MealService created with the application."""
@@ -51,9 +55,14 @@ def list_meals(
 def daily_totals(
     service: Annotated[MealService, Depends(get_meal_service)],
     days: Annotated[int, Query()] = 7,
+    tz_offset_minutes: Annotated[int, Query(
+        ge=MIN_TZ_OFFSET_MINUTES, le=MAX_TZ_OFFSET_MINUTES,
+        description="The patient's time-zone offset in minutes east of UTC (300 for UTC+5)",
+    )] = 0,
 ) -> list[DailyTotalOut]:
-    """Carbs and calories per day, oldest first (FR-ML-04)."""
-    return [DailyTotalOut.from_domain(t) for t in service.daily_totals(DEFAULT_PATIENT_ID, days)]
+    """Carbs and calories per local day, oldest first (FR-ML-04, DF-SYS-01)."""
+    totals = service.daily_totals(DEFAULT_PATIENT_ID, days, tz_offset_minutes)
+    return [DailyTotalOut.from_domain(t) for t in totals]
 
 
 @router.get("/meals/impact")
