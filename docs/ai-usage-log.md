@@ -182,3 +182,14 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | AI-generated material adopted | `docs/m3/demo-script.md`. |
 | Modifications made | |
 | Verification performed | Claims about existing code checked in the code (e.g. SHA-256 file hash and the UNIQUE constraint for 409); the parts for Meals and Lab reports are marked "to confirm when their pages are merged"; to be rehearsed with a stopwatch. |
+
+### Entry M3-10: Fresh-install pre-check and README fix (VA-07) (responsible: Muhammad Abubakar)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 (Claude Code) |
+| Purpose | Pre-check the README before the VA-07 fresh-install check, fix the setup steps, and draft the VA-07 record. |
+| Prompt / activity summary | Asked the agent to clone the repository into an empty folder and follow README.md literally in PowerShell, timing each step, with Muhammad Abubakar observing and confirming the browser checks. The agent's run (3 Dec 2026, about 6.8 min with the old README and 2.3 min with the fixed one, machine time without reading or typing) found the README defects DF-VA07-1 to -9. It then fixed the setup sections of README.md and drafted `docs/m3/fresh-install-va07.md`. The VA-07 result itself is Zain Jamshed's runs, with the times he reported. |
+| AI-generated material adopted | The setup sections of `README.md` (commit `7a673f2`); the structure, defect table and wording of `docs/m3/fresh-install-va07.md`. |
+| Modifications made | |
+| Verification performed | The fixed README was followed again from an empty folder by the agent and passed all checks (health ok, POST 201, reading in trends, frontend 200; green "API online" dot and the reading confirmed in the browser by Muhammad Abubakar); backend gates green (329 passed, Pylint 9.98 and 10.00). |
