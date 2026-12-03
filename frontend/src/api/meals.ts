@@ -45,7 +45,7 @@ export function listMeals(range: DateRange = {}): Promise<Meal[]> {
   return apiClient.get<Meal[]>('/meals', { start: range.start, end: range.end })
 }
 
-/** Carbs and calories of one day (UTC), from GET /api/meals/daily-totals. */
+/** Carbs and calories of one local calendar day, from GET /api/meals/daily-totals. */
 export interface DailyTotal {
   day: string
   carbs_g: number
@@ -53,9 +53,14 @@ export interface DailyTotal {
   meal_count: number
 }
 
-/** GET /api/meals/daily-totals?days=1..30 -> DailyTotal[], oldest first, days without meals are 0 */
+/**
+ * GET /api/meals/daily-totals?days=1..30&tz_offset_minutes -> DailyTotal[], oldest first,
+ * days without meals are 0. The browser's offset (minutes east of UTC) makes the server
+ * group meals by the user's local day (DF-SYS-01).
+ */
 export function getDailyTotals(days: number): Promise<DailyTotal[]> {
-  return apiClient.get<DailyTotal[]>('/meals/daily-totals', { days })
+  const tz_offset_minutes = -new Date().getTimezoneOffset()
+  return apiClient.get<DailyTotal[]>('/meals/daily-totals', { days, tz_offset_minutes })
 }
 
 /** A meal with the after-meal reading linked to it (within 2 hours) and whether it was high. */
