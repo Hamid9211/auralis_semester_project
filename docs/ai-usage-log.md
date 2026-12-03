@@ -182,3 +182,4 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | AI-generated material adopted | `docs/m3/demo-script.md`. |
 | Modifications made | |
 | Verification performed | Claims about existing code checked in the code (e.g. SHA-256 file hash and the UNIQUE constraint for 409); the parts for Meals and Lab reports are marked "to confirm when their pages are merged"; to be rehearsed with a stopwatch. |
+
