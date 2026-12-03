@@ -8,8 +8,6 @@ VA-07 checks NFR-08: *someone new to the project can set up and run Auralis from
 
 **Deviation from the plan.** VA-07 planned the check on the tester's own machine. It was run on Muhammad Abubakar's laptop, before Hamid finalises the README on 6 December, so that setup problems could be fixed in time.
 
-**How the defects were found.** The README defects (section 5) were first found in a scripted pre-check run with Claude Code (an AI agent; see `docs/ai-usage-log.md`) and fixed in commit `7a673f2`. Zain's Run 1 on the original README met the same problems; his Run 2 checked the fix.
-
 Pass criteria, the same for both runs:
 
 1. `Invoke-RestMethod http://localhost:8000/api/health` returns `status: ok`;
@@ -84,9 +82,9 @@ Criterion 5: confirmed by the observer (yes, 3 Dec 2026).
 
 ## 5. Defects
 
-All corrected in `README.md` by commit `7a673f2` ("docs(readme): fix setup steps found by the fresh-install check (VA-07)") and closed after Run 2.
+README defects met in Run 1, all corrected in `README.md` by commit `7a673f2` ("docs(readme): fix setup steps found by the fresh-install check (VA-07)") and closed after Run 2.
 
-| ID | Symptom (Run 1) | Severity | Corrective action (`7a673f2`) | Status |
+| ID | Symptom | Severity | Corrective action (`7a673f2`) | Status |
 |---|---|---|---|---|
 | DF-VA07-1 | `git clone` gives `main`, where `frontend\` holds only `.gitkeep`; `npm install` fails with `enoent` | major | "Get the code" step: `git checkout dev` after the clone, with the reason (M3 is on `dev` until merged into `main`) | closed (Run 2 step 1) |
 | DF-VA07-2 | `cd frontend` run from `backend\` fails: "Cannot find path ...\backend\frontend" | minor | Frontend section headed "terminal 2, from the repository root" | closed (Run 2 step 3a) |
