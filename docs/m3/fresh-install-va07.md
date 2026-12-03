@@ -1,12 +1,12 @@
 # Fresh-install check (VA-07, NFR-08)
 
-Owner: Muhammad Abubakar. Date: 3 December 2026.
+Owner: Muhammad Abubakar. Date: 3 December 2026. Testers: Claude Code, an AI agent (Runs 1 and 2, logged times) and Zain Jamshed (Runs Z1 and Z2, reported times). Observer: Muhammad Abubakar.
 
 ## 1. Purpose
 
 VA-07 checks NFR-08: *someone new to the project can set up and run Auralis from the README in under 15 minutes.* The README was followed literally, on an empty folder, and each step was timed. Every gap in the README was recorded as a defect, fixed, and checked by a second run.
 
-**Deviation from the plan.** VA-07 planned a member of the paired team as the tester. The tester was **Claude Code (Anthropic), an AI agent**, run from Muhammad Abubakar's laptop; **Muhammad Abubakar was the observer**: he confirmed the browser checks himself and watched the run. Reason: the observer chose to run the check this way so that the README could be checked and fixed before Hamid finalises it on 6 December; no run by a paired-team member was done. Consequences:
+**Deviation from the plan.** VA-07 planned a member of the paired team as the tester. The tester was **Claude Code (Anthropic), an AI agent**, run from Muhammad Abubakar's laptop; **Muhammad Abubakar was the observer**: he confirmed the browser checks himself and watched the run. Reason: the observer chose to run the check this way so that the README could be checked and fixed before Hamid finalises it on 6 December. Zain Jamshed then ran the setup himself with both READMEs (section 4b). Consequences for the agent runs (Runs 1 and 2):
 
 - The agent ran the README commands without reading or typing time, so the totals below are **machine time plus the time to recover from each problem**; a person would take longer.
 - The agent applied the smallest fix a newcomer could reasonably guess for each problem; a person might take longer to find it.
@@ -79,6 +79,21 @@ The "Tests and static analysis" section was then run in a new terminal as the fi
 
 Criterion 5: the observer opened http://localhost:5173 and confirmed the green "API online" dot and the reading on the Glucose and Trends pages (**yes**, 3 Dec 2026, about 20:13).
 
+## 4b. Runs by Zain Jamshed (times reported by the tester)
+
+After Runs 1 and 2, **Zain Jamshed** set up Auralis himself on Muhammad Abubakar's laptop, once with the original README and once with the fixed one, with Muhammad Abubakar observing. Unlike the agent runs, his times include reading the README, typing the commands and working out each fix. The times are approximate, as reported by Zain; they were not logged with `Get-Date`.
+
+| Run | README | Reported total | Problems met | Result |
+|---|---|---|---|---|
+| Z1 | original (`main`, then `dev`) | about 21 min | the same as Run 1 (DF-VA07-1 to -5, -7, -9); no new defect | **Fail** (over 15 minutes) |
+| Z2 | fixed (`7a673f2`) | about 11 min | none | **Pass** |
+
+Reported step times, Run Z1: clone 1 min; venv 2 min; activate 0.5 min; `pip install` 2 min; `.env` 0.5 min; `uvicorn` 1 min; health check 1 min; tests and Pylint 4 min (DF-VA07-4); `cd frontend` 1 min (DF-VA07-2); `npm install` 1 min (DF-VA07-1); finding the branch and `git checkout dev` 3 min (DF-VA07-3); `npm install` 1 min; `npm run dev` 1 min; checks 2 min.
+
+Reported step times, Run Z2: get the code 1.5 min; venv and activate 1.5 min; `pip install` 2 min; `.env` 0.5 min; `uvicorn` 1 min; frontend `.env` and `npm install` 2 min; `npm run dev` 0.5 min; checks 2 min. The test section was run separately (329 passed, Pylint 9.98 and 10.00) and is not in the 11 minutes.
+
+Criterion 5 was confirmed by the observer after each run (yes, 3 Dec 2026).
+
 ## 5. Defects found in Run 1
 
 All corrected in `README.md` by commit `7a673f2` ("docs(readme): fix setup steps found by the fresh-install check (VA-07)") and closed after Run 2.
@@ -97,15 +112,15 @@ All corrected in `README.md` by commit `7a673f2` ("docs(readme): fix setup steps
 
 ## 6. Result
 
-**NFR-08 is verified on this laptop:** with the fixed README, setup took 2 min 16 s (3 min 33 s with the tests), well under 15 minutes, with no problems. With the old README it also finished in under 15 minutes (6 min 46 s), but only after four guessed workarounds, so a newcomer could have got stuck at DF-VA07-1.
+**NFR-08 is verified on this laptop with the fixed README.** The agent run took 2 min 16 s of machine time (Run 2), and Zain Jamshed, including reading and typing, took about 11 minutes (Run Z2); both are under 15 minutes with no problems. With the original README, NFR-08 was **not** met by a person: Zain took about 21 minutes (Run Z1), mostly lost on DF-VA07-1 to -4; the agent finished in 6 min 46 s only because it needs no reading time.
 
-Residual risk (low):
+Residual risk (medium):
 
-- A first install on a machine with no pip or npm cache downloads everything and will be slower; a person also needs time to read and type. The margin to 15 minutes is large (about 12 minutes), so this is unlikely to fail NFR-08 on a normal connection.
-- The tester was an AI agent, not a newcomer; reading time and unclear wording are not measured. A run by a person before the demo would confirm the result.
+- A first install on a machine with no pip or npm cache downloads everything and will be slower. Zain's run leaves about 4 minutes of margin, so a slow connection or machine could push a first install past 15 minutes.
+- Zain's times are approximate (reported, not logged).
 - DF-VA07-8 could not be reproduced on this laptop.
 - The README tells readers to `git checkout dev`; after M3 is merged into `main` that line must be removed (Hamid, with the final README).
 
 ## 7. Raw logs
 
-The timestamps above come from `Get-Date` logs written during the runs (`run1.log`, `run2.log`); the uvicorn and Vite output was kept until the folders were deleted.
+The timestamps of Runs 1 and 2 come from `Get-Date` logs written during the runs (`run1.log`, `run2.log`); the uvicorn and Vite output was kept until the folders were deleted. The times of Runs Z1 and Z2 were reported by Zain Jamshed.
