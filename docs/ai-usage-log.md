@@ -183,3 +183,14 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Modifications made | |
 | Verification performed | Claims about existing code checked in the code (e.g. SHA-256 file hash and the UNIQUE constraint for 409); the parts for Meals and Lab reports are marked "to confirm when their pages are merged"; to be rehearsed with a stopwatch. |
 
+### Entry M3-10: RF-1 schema refactoring, food-search timing test and static-analysis run SA-8 (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), Claude Opus 5.5 |
+| Purpose | RF-1 (CA-08): remove the R0801 duplicate fields between `FoodOut`/`TrendReportOut` and the domain dataclasses. VA-04: automate the NFR-02 food-search timing check. SA-8: run and triage the M3 static analysis (Pylint app and tests, ESLint). |
+| Prompt / activity summary | Asked to record before/after Pylint, R0801 and line counts, refactor without changing any JSON response or test, write a TestClient timing test (20 searches, median < 300 ms, max < 1000 ms) on a file-backed seeded SQLite database, and run SA-8 on the RF-1 branch with every finding triaged and compared with SA-7. |
+| AI-generated material adopted | `backend/app/api/schema_fields.py` and the `FoodOut`/`TrendReportOut` changes (commit `50799ac`); `backend/tests/test_food_search_performance.py` (commit `c8d92c3`); `docs/m3/static-analysis-sa8.md`. |
+| Modifications made | |
+| Verification performed | RF-1: 346 tests pass unedited, coverage 100%, `pylint app` 9.98 → 10.00 with 0 R0801; raw responses of 13 requests (including `tz_offset_minutes` 0/300/−480 and `/openapi.json`) captured before and after and compared with `fc /b`, no differences. Timing test run with `pytest -s` (median 2.56 ms, max 12.90 ms); full suite 347 passed. SA-8 numbers taken from the commands listed in the document; the extra `--enable=all` run was compared with `dev` in a temporary worktree. |
+
