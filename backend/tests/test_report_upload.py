@@ -83,6 +83,14 @@ async def test_overlong_filename_is_rejected(service):
         await service.upload(PID, name, fake_pdf())
 
 
+async def test_filename_of_exactly_the_maximum_length_is_accepted(service):
+    # TC-RA-11, CA-07: upper boundary of the name length (255 characters including ".pdf").
+    name = "a" * (MAX_FILENAME_LENGTH - 4) + ".pdf"
+    assert len(name) == MAX_FILENAME_LENGTH
+    report = await service.upload(PID, name, fake_pdf())
+    assert report.filename == name
+
+
 async def test_path_in_filename_is_stripped(service):
     report = await service.upload(PID, r"C:\Users\hamid\Desktop\lab.pdf", fake_pdf())
     assert report.filename == "lab.pdf"
