@@ -5,6 +5,7 @@ from datetime import date, datetime
 from pydantic import BaseModel, Field
 
 from app.api.glucose_schemas import ReadingOut
+from app.api.schema_fields import field_values, fields_model
 from app.domain.meals import (
     MAX_ITEMS_PER_MEAL,
     MAX_PORTION,
@@ -17,20 +18,16 @@ from app.domain.meals import (
 )
 
 
-class FoodOut(BaseModel):
-    """A food from the nutrition table (values per serving)."""
+_FoodFields = fields_model(Food)
 
-    id: int
-    name: str
-    serving_description: str
-    carbs_g: float
-    calories_kcal: float
+
+class FoodOut(_FoodFields):
+    """A food from the nutrition table (values per serving)."""
 
     @classmethod
     def from_domain(cls, food: Food) -> "FoodOut":
         """Build the response from a domain food."""
-        return cls(id=food.id, name=food.name, serving_description=food.serving_description,
-                   carbs_g=food.carbs_g, calories_kcal=food.calories_kcal)
+        return cls(**field_values(food, _FoodFields))
 
 
 class MealItemIn(BaseModel):
