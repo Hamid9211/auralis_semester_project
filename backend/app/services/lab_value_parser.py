@@ -15,7 +15,9 @@ from app.domain.lab_reports import (
 
 # Up to 40 characters of label text (no digits, no line break) between the
 # test name and its number, e.g. "HbA1c (%) : 6.8" or "LDL-C ........ 130".
-_GAP = r"[^\d\n]{0,40}?"
+# One line break is allowed at the end of the gap, because PDF tables are often
+# extracted with each cell on its own line, e.g. "HbA1c\n7.2\n%" (risk R3).
+_GAP = r"[^\d\n]{0,40}?(?:\n[ \t]*)?"
 # A number not glued to a letter, so the "1" in "(A1c)" is not read as a value.
 _NUMBER = r"(?<![A-Za-z])(\d+(?:\.\d+)?)"
 
