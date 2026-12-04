@@ -5,7 +5,16 @@ import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
 import { ApiError } from '../lib/apiError'
-import { POLL_INTERVAL_MS, shouldPoll, statusBadge, upsertReport, validateUploadFile } from '../lib/reports'
+import {
+  POLL_INTERVAL_MS,
+  explanationTag,
+  shouldPoll,
+  statusBadge,
+  uploadErrorMessage,
+  upsertReport,
+  validateUploadFile,
+  valueBadge,
+} from '../lib/reports'
 
 function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.'
@@ -45,7 +54,7 @@ function UploadForm({ onUploaded }: UploadFormProps) {
     try {
       onUploaded(await uploadReport(file))
     } catch (error: unknown) {
-      setFormError(messageOf(error))
+      setFormError(uploadErrorMessage(error))
     } finally {
       setUploading(false)
     }
@@ -82,10 +91,12 @@ function formatUploadedAt(iso: string): string {
 interface ReportListProps {
   reports: Report[] | null
   error: string | null
+  selectedId: number | null
+  onSelect: (id: number) => void
 }
 
 /** All reports, newest first, each with its status badge (FR-RA-05). */
-function ReportList({ reports, error }: ReportListProps) {
+function ReportList({ reports, error, selectedId, onSelect }: ReportListProps) {
   if (error) {
     return (
       <p role="alert" className="text-sm text-red-600">
@@ -109,11 +120,94 @@ function ReportList({ reports, error }: ReportListProps) {
               <p className="truncate text-sm font-medium text-slate-900">{report.filename}</p>
               <p className="text-xs text-slate-500">Uploaded {formatUploadedAt(report.uploaded_at)}</p>
             </div>
-            <Badge tone={badge.tone}>{badge.label}</Badge>
+            <div className="flex shrink-0 items-center gap-2">
+              <Badge tone={badge.tone}>{badge.label}</Badge>
+              <Button
+                size="sm"
+                variant={report.id === selectedId ? 'secondary' : 'ghost'}
+                aria-label={`View ${report.filename}`}
+                aria-pressed={report.id === selectedId}
+                onClick={() => onSelect(report.id)}
+              >
+                View
+              </Button>
+            </div>
           </li>
         )
       })}
     </ul>
+  )
+}
+
+function ValuesTable({ values }: { values: Report['values'] }) {
+  if (values.length === 0) {
+    return <p className="text-sm text-slate-500">No supported lab values were found in this report.</p>
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-left text-sm">
+        <thead className="border-b border-slate-200 text-xs uppercase text-slate-500">
+          <tr>
+            <th className="py-2 pr-4 font-medium">Test</th>
+            <th className="py-2 pr-4 font-medium">Result</th>
+            <th className="py-2 pr-4 font-medium">Status</th>
+            <th className="py-2 font-medium">Normal range</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">
+          {values.map((value) => {
+            const badge = valueBadge(value.is_normal)
+            return (
+              <tr key={value.test_name}>
+                <td className="py-2 pr-4 text-slate-900">{value.display_name}</td>
+                <td className="py-2 pr-4 tabular-nums text-slate-900">{`${value.value} ${value.unit}`}</td>
+                <td className="py-2 pr-4">
+                  <Badge tone={badge.tone}>{badge.label}</Badge>
+                </td>
+                <td className="py-2 text-slate-600">{value.normal_range}</td>
+              </tr>
+            )
+          })}
+        </tbody>
+      </table>
+    </div>
+  )
+}
+
+/** Values, explanation and error of one report (FR-RA-03, FR-RA-04, NFR-03). */
+function ReportDetail({ report }: { report: Report }) {
+  const tag = explanationTag(report.explanation_source)
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle>{report.filename}</CardTitle>
+        <CardDescription>Uploaded {formatUploadedAt(report.uploaded_at)}</CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-5">
+        {shouldPoll(report.status) && (
+          <p className="text-sm text-slate-600">This report is still being processed. The results appear here when it is done.</p>
+        )}
+        {report.status === 'failed' && (
+          <p role="alert" className="rounded-md bg-red-50 p-3 text-sm text-red-700">
+            {report.error_message ?? 'The report could not be processed. Please upload it again.'}
+          </p>
+        )}
+        {report.status === 'done' && (
+          <>
+            <ValuesTable values={report.values} />
+            {report.explanation && (
+              <section className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <h3 className="text-sm font-semibold text-slate-900">Explanation</h3>
+                  {tag && <Badge tone={report.explanation_source === 'llm' ? 'info' : 'neutral'}>{tag}</Badge>}
+                </div>
+                <p className="whitespace-pre-line text-sm leading-6 text-slate-700">{report.explanation}</p>
+              </section>
+            )}
+          </>
+        )}
+      </CardContent>
+    </Card>
   )
 }
 
@@ -157,6 +251,7 @@ export interface ReportsPageProps {
 export function ReportsPage({ pollIntervalMs = POLL_INTERVAL_MS }: ReportsPageProps) {
   const [reports, setReports] = useState<Report[] | null>(null)
   const [listError, setListError] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<number | null>(null)
   const [onUpdate] = useState(() => (report: Report) => {
     setReports((list) => upsertReport(list ?? [], report))
   })
@@ -180,6 +275,13 @@ export function ReportsPage({ pollIntervalMs = POLL_INTERVAL_MS }: ReportsPagePr
 
   useReportPolling(reports, pollIntervalMs, onUpdate)
 
+  function handleUploaded(report: Report) {
+    onUpdate(report)
+    setSelectedId(report.id)
+  }
+
+  const selected = reports?.find((r) => r.id === selectedId) ?? null
+
   return (
     <div className="flex flex-col gap-6">
       <Card>
@@ -188,7 +290,10 @@ export function ReportsPage({ pollIntervalMs = POLL_INTERVAL_MS }: ReportsPagePr
           <CardDescription>Upload a lab report PDF and get a plain-language explanation.</CardDescription>
         </CardHeader>
         <CardContent>
-          <UploadForm onUploaded={onUpdate} />
+          <UploadForm onUploaded={handleUploaded} />
+          <p className="mt-4 rounded-md bg-amber-50 p-3 text-sm text-amber-900">
+            This is not medical advice. Discuss your results with your doctor.
+          </p>
         </CardContent>
       </Card>
       <Card>
@@ -197,9 +302,10 @@ export function ReportsPage({ pollIntervalMs = POLL_INTERVAL_MS }: ReportsPagePr
           <CardDescription>Newest first. The status updates by itself while a report is processed.</CardDescription>
         </CardHeader>
         <CardContent>
-          <ReportList reports={reports} error={listError} />
+          <ReportList reports={reports} error={listError} selectedId={selectedId} onSelect={setSelectedId} />
         </CardContent>
       </Card>
+      {selected && <ReportDetail report={selected} />}
     </div>
   )
 }

@@ -1,10 +1,9 @@
 // Lab reports (M4) endpoints (owner: Muhammad Hamid Quyyum).
 // Typed functions that call apiClient from ./client; client.ts is not edited.
-import type { ReportStatus } from '../lib/reports'
+import type { ExplanationSource, ReportStatus } from '../lib/reports'
 import { apiClient } from './client'
 
-export type { ReportStatus } from '../lib/reports'
-export type ExplanationSource = 'llm' | 'template'
+export type { ExplanationSource, ReportStatus } from '../lib/reports'
 
 /** One lab value found in a report, with its normal/out-of-range flag. */
 export interface LabValue {
