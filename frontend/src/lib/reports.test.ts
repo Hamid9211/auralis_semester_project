@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_UPLOAD_BYTES, validateUploadFile } from './reports'
+import {
+  MAX_UPLOAD_BYTES,
+  POLL_INTERVAL_MS,
+  shouldPoll,
+  statusBadge,
+  upsertReport,
+  validateUploadFile,
+} from './reports'
 
 const PDF_ONLY = 'Only PDF files can be uploaded.'
 const EMPTY = 'The file is empty.'
@@ -32,5 +39,44 @@ describe('validateUploadFile (FR-RA-01, NFR-06)', () => {
 
   it('checks the type before the size', () => {
     expect(validateUploadFile({ name: 'lab.txt', size: 0 })).toBe(PDF_ONLY)
+  })
+})
+
+describe('polling (FR-RA-02)', () => {
+  it('polls every 2 seconds', () => {
+    expect(POLL_INTERVAL_MS).toBe(2000)
+  })
+
+  it.each([
+    ['pending', true],
+    ['processing', true],
+    ['done', false],
+    ['failed', false],
+  ] as const)('a %s report is polled: %s', (status, expected) => {
+    expect(shouldPoll(status)).toBe(expected)
+  })
+})
+
+describe('statusBadge', () => {
+  it.each([
+    ['pending', 'Pending', 'neutral'],
+    ['processing', 'Processing', 'info'],
+    ['done', 'Done', 'success'],
+    ['failed', 'Failed', 'danger'],
+  ] as const)('shows %s as %s (%s)', (status, label, tone) => {
+    expect(statusBadge(status)).toEqual({ label, tone })
+  })
+})
+
+describe('upsertReport', () => {
+  const report = (id: number, status = 'pending' as const) => ({ id, status })
+
+  it('puts a new report first (newest first)', () => {
+    expect(upsertReport([report(2), report(1)], report(3)).map((r) => r.id)).toEqual([3, 2, 1])
+  })
+
+  it('replaces a known report in place', () => {
+    const updated = { id: 2, status: 'done' as const }
+    expect(upsertReport([report(3), report(2), report(1)], updated)).toEqual([report(3), updated, report(1)])
   })
 })
