@@ -193,7 +193,7 @@ describe('ReportsPage list and polling (FR-RA-02, FR-RA-05)', () => {
     const api = stubReportsApi({
       'GET /reports': () => jsonResponse(200, [report(1, 'done', 'old.pdf')]),
       'POST /reports': () => jsonResponse(202, report(2, 'pending', 'new.pdf')),
-      'GET /reports/:id': statusSequence('done'),
+      'GET /reports/:id': () => jsonResponse(200, report(2, 'done', 'new.pdf')),
     })
     const user = setupUser()
     render(<ReportsPage pollIntervalMs={FAST_POLL_MS} />)

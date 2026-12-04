@@ -69,7 +69,7 @@ describe('statusBadge', () => {
 })
 
 describe('upsertReport', () => {
-  const report = (id: number, status = 'pending' as const) => ({ id, status })
+  const report = (id: number, status: 'pending' | 'done' = 'pending') => ({ id, status })
 
   it('puts a new report first (newest first)', () => {
     expect(upsertReport([report(2), report(1)], report(3)).map((r) => r.id)).toEqual([3, 2, 1])
