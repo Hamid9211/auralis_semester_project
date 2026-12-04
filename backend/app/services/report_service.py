@@ -19,6 +19,7 @@ from app.core.exceptions import (
     ExplanationError,
     ExtractionError,
     NotFoundError,
+    QueueFullError,
 )
 from app.core.logging_config import get_logger
 from app.domain.lab_reports import (
@@ -39,6 +40,8 @@ logger = get_logger("reports.service")
 
 UNEXPECTED_ERROR_MESSAGE = "An unexpected error occurred while processing the report."
 INTERRUPTED_MESSAGE = "Processing was interrupted. Please upload the file again."
+QUEUE_FULL_MESSAGE = ("Too many reports are waiting to be processed. "
+                      "Please try again in a minute.")
 EXPLANATION_FAILED_MESSAGE = ("The lab values were read, but no explanation could be "
                               "generated. Please upload the file again later.")
 
@@ -50,7 +53,8 @@ class ReportService:
     def __init__(self, *,  # pylint: disable=too-many-arguments
                  repository: LabReportRepository, extractor: TextExtractor,
                  generator: ExplanationGenerator, fallback: ExplanationGenerator,
-                 max_upload_bytes: int, validator: UploadValidator | None = None) -> None:
+                 max_upload_bytes: int, max_queued_reports: int = 0,
+                 validator: UploadValidator | None = None) -> None:
         self._repository = repository
         self._extractor = extractor
         self._generator = generator
@@ -59,7 +63,8 @@ class ReportService:
         self._validator = validator or UploadValidator(max_upload_bytes)
         self._parser = LabValueParser()
         # Private: callers cannot change report state without going through the lock.
-        self._queue: asyncio.Queue[ReportJob] = asyncio.Queue()
+        # CA-10: bounded (0 means unbounded, as in asyncio.Queue).
+        self._queue: asyncio.Queue[ReportJob] = asyncio.Queue(maxsize=max_queued_reports)
         self._lock = asyncio.Lock()
 
     # --- Upload and queries ----------------------------------------------------
@@ -69,6 +74,10 @@ class ReportService:
         clean_name = self._validator.validate(filename, data)
         file_hash = hashlib.sha256(data).hexdigest()
         async with self._lock:
+            # CA-10: the room check, the insert and the put happen under one lock,
+            # so a refused upload stores nothing and a stored one always fits.
+            if self._queue.full():
+                raise QueueFullError(QUEUE_FULL_MESSAGE)
             existing = self._repository.find_by_hash(patient_id, file_hash)
             if existing is not None:
                 if existing.status is not ReportStatus.FAILED:
@@ -80,7 +89,7 @@ class ReportService:
                                                          clean_name, file_hash)
             else:
                 report = self._repository.add(patient_id, clean_name, file_hash)
-        await self._queue.put(ReportJob(report_id=report.id, pdf_bytes=bytes(data)))
+            self._queue.put_nowait(ReportJob(report_id=report.id, pdf_bytes=bytes(data)))
         # CA-12: log only the id; file names can contain a patient's name.
         logger.info("Report %s queued", report.id)
         return report
