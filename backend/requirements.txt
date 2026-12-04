@@ -11,3 +11,6 @@ pytest
 pytest-cov
 pytest-asyncio
 pylint
+# opentelemetry-api 1.46.0 breaks FastAPI native telemetry (get_logger signature):
+# every request returns 500. Remove this pin once FastAPI supports 1.46.
+opentelemetry-api<1.46
