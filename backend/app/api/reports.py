@@ -48,6 +48,7 @@ def list_reports(
 def get_report(
     report_id: Annotated[int, Path(gt=0)],
     service: Annotated[ReportService, Depends(get_report_service)],
+    patient_id: Annotated[int, Depends(current_patient_id)],
 ) -> LabReportOut:
-    """One report; poll this until its status is done or failed."""
-    return LabReportOut.from_domain(service.get_report(report_id))
+    """One report of the patient; poll this until its status is done or failed."""
+    return LabReportOut.from_domain(service.get_report(patient_id, report_id))
