@@ -1,10 +1,11 @@
-import { useState, type ChangeEvent, type SubmitEvent } from 'react'
-import { uploadReport, type Report } from '../api/reports'
+import { useEffect, useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { getReport, listReports, uploadReport, type Report } from '../api/reports'
+import { Badge } from '../components/ui/Badge'
 import { Button } from '../components/ui/Button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/Card'
 import { Input } from '../components/ui/Input'
 import { ApiError } from '../lib/apiError'
-import { validateUploadFile } from '../lib/reports'
+import { POLL_INTERVAL_MS, shouldPoll, statusBadge, upsertReport, validateUploadFile } from '../lib/reports'
 
 function messageOf(error: unknown): string {
   return error instanceof ApiError ? error.message : 'Something went wrong. Please try again.'
@@ -74,9 +75,110 @@ function UploadForm({ onUploaded }: UploadFormProps) {
   )
 }
 
+function formatUploadedAt(iso: string): string {
+  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+}
+
+interface ReportListProps {
+  reports: Report[] | null
+  error: string | null
+}
+
+/** All reports, newest first, each with its status badge (FR-RA-05). */
+function ReportList({ reports, error }: ReportListProps) {
+  if (error) {
+    return (
+      <p role="alert" className="text-sm text-red-600">
+        {error}
+      </p>
+    )
+  }
+  if (reports === null) {
+    return <p className="text-sm text-slate-500">Loading reports…</p>
+  }
+  if (reports.length === 0) {
+    return <p className="text-sm text-slate-500">No reports yet. Upload your first lab report above.</p>
+  }
+  return (
+    <ul className="divide-y divide-slate-100">
+      {reports.map((report) => {
+        const badge = statusBadge(report.status)
+        return (
+          <li key={report.id} className="flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-medium text-slate-900">{report.filename}</p>
+              <p className="text-xs text-slate-500">Uploaded {formatUploadedAt(report.uploaded_at)}</p>
+            </div>
+            <Badge tone={badge.tone}>{badge.label}</Badge>
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+/**
+ * Every pollIntervalMs, fetch each pending or processing report again (FR-RA-02).
+ * Polling stops by itself when no report is unfinished, and on unmount.
+ */
+function useReportPolling(reports: Report[] | null, pollIntervalMs: number, onUpdate: (report: Report) => void) {
+  const [round, setRound] = useState(0)
+  const activeKey = (reports ?? [])
+    .filter((r) => shouldPoll(r.status))
+    .map((r) => r.id)
+    .join(',')
+
+  useEffect(() => {
+    if (!activeKey) return
+    let cancelled = false
+    const ids = activeKey.split(',').map(Number)
+    const timer = setTimeout(async () => {
+      const results = await Promise.allSettled(ids.map((id) => getReport(id)))
+      if (cancelled) return
+      for (const result of results) {
+        if (result.status === 'fulfilled') onUpdate(result.value)
+      }
+      // A new round even when no status changed, so unfinished reports keep being polled.
+      setRound((r) => r + 1)
+    }, pollIntervalMs)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [activeKey, pollIntervalMs, round, onUpdate])
+}
+
+export interface ReportsPageProps {
+  /** Only tests change this; the page polls every 2 s. */
+  pollIntervalMs?: number
+}
+
 // M4 Medical Report Analyzer page (owner: Muhammad Hamid Quyyum). Only the owner edits this file.
-export function ReportsPage() {
-  const [uploaded, setUploaded] = useState<Report | null>(null)
+export function ReportsPage({ pollIntervalMs = POLL_INTERVAL_MS }: ReportsPageProps) {
+  const [reports, setReports] = useState<Report[] | null>(null)
+  const [listError, setListError] = useState<string | null>(null)
+  const [onUpdate] = useState(() => (report: Report) => {
+    setReports((list) => upsertReport(list ?? [], report))
+  })
+
+  useEffect(() => {
+    let active = true
+    listReports()
+      .then((result) => {
+        if (!active) return
+        // Keep reports uploaded while the list was loading.
+        setReports((list) => (list ?? []).reduceRight((merged, r) => upsertReport(merged, r), result))
+        setListError(null)
+      })
+      .catch((error: unknown) => {
+        if (active) setListError(messageOf(error))
+      })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  useReportPolling(reports, pollIntervalMs, onUpdate)
 
   return (
     <div className="flex flex-col gap-6">
@@ -86,12 +188,16 @@ export function ReportsPage() {
           <CardDescription>Upload a lab report PDF and get a plain-language explanation.</CardDescription>
         </CardHeader>
         <CardContent>
-          <UploadForm onUploaded={setUploaded} />
-          {uploaded && (
-            <p className="mt-3 text-sm text-slate-600">
-              {uploaded.filename} was uploaded and is being processed.
-            </p>
-          )}
+          <UploadForm onUploaded={onUpdate} />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Your reports</CardTitle>
+          <CardDescription>Newest first. The status updates by itself while a report is processed.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <ReportList reports={reports} error={listError} />
         </CardContent>
       </Card>
     </div>

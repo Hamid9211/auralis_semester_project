@@ -27,3 +27,34 @@ export function validateUploadFile({ name, size }: UploadCandidate): string | nu
   }
   return null
 }
+
+export type ReportStatus = 'pending' | 'processing' | 'done' | 'failed'
+
+/** GET /api/reports/{id} is repeated this often while a report is unfinished (FR-RA-02). */
+export const POLL_INTERVAL_MS = 2000
+
+/** Only unfinished reports are polled; done and failed are final. */
+export function shouldPoll(status: ReportStatus): boolean {
+  return status === 'pending' || status === 'processing'
+}
+
+/** Badge tones used on this page (a subset of the shared Badge tones). */
+export type ReportBadgeTone = 'neutral' | 'info' | 'success' | 'danger'
+
+const STATUS_BADGES: Record<ReportStatus, { label: string; tone: ReportBadgeTone }> = {
+  pending: { label: 'Pending', tone: 'neutral' },
+  processing: { label: 'Processing', tone: 'info' },
+  done: { label: 'Done', tone: 'success' },
+  failed: { label: 'Failed', tone: 'danger' },
+}
+
+export function statusBadge(status: ReportStatus): { label: string; tone: ReportBadgeTone } {
+  return STATUS_BADGES[status]
+}
+
+/** Replace the report with the same id, or put a new one first (the list is newest first). */
+export function upsertReport<T extends { id: number }>(reports: T[], report: T): T[] {
+  return reports.some((r) => r.id === report.id)
+    ? reports.map((r) => (r.id === report.id ? report : r))
+    : [report, ...reports]
+}
