@@ -72,7 +72,7 @@ async def test_done_report_has_values_and_llm_explanation(make_harness):
     h = make_harness()
     report = await h.service.upload(PID, "lab.pdf", fake_pdf())
     await h.idle()
-    stored = h.service.get_report(report.id)
+    stored = h.service.get_report(PID, report.id)
     assert {v.test_name for v in stored.values} >= {HBA1C}
     assert stored.explanation_source == "llm"
     assert stored.explanation == "llm explanation of 4 values"
@@ -82,7 +82,7 @@ async def test_corrupt_pdf_is_marked_failed_with_reason(make_harness):
     h = make_harness(extractor=FakeExtractor(error=ExtractionError("cannot read PDF")))
     report = await h.service.upload(PID, "lab.pdf", fake_pdf())
     await h.idle()
-    stored = h.service.get_report(report.id)
+    stored = h.service.get_report(PID, report.id)
     assert stored.status is ReportStatus.FAILED
     assert stored.error_message == "cannot read PDF"
     assert h.repo.status_history[report.id][-2:] == [ReportStatus.PROCESSING,
@@ -95,7 +95,7 @@ async def test_llm_failure_falls_back_to_template_and_keeps_values(make_harness)
     h = make_harness(generator=FakeGenerator("llm", fail=True))
     report = await h.service.upload(PID, "lab.pdf", fake_pdf())
     await h.idle()
-    stored = h.service.get_report(report.id)
+    stored = h.service.get_report(PID, report.id)
     assert stored.status is ReportStatus.DONE
     assert stored.explanation_source == "template"
     assert len(stored.values) == 4
@@ -108,7 +108,7 @@ async def test_fallback_failure_marks_report_failed_with_a_clear_message(make_ha
     h.fallback.fail = True
     report = await h.service.upload(PID, "lab.pdf", fake_pdf())
     await h.idle()
-    stored = h.service.get_report(report.id)
+    stored = h.service.get_report(PID, report.id)
     assert stored.status is ReportStatus.FAILED
     assert stored.error_message == EXPLANATION_FAILED
     assert h.repo.status_history[report.id][-2:] == [ReportStatus.PROCESSING,
@@ -124,8 +124,8 @@ async def test_worker_keeps_running_after_a_corrupt_pdf(make_harness):
     extractor.error = None
     good = await h.service.upload(PID, "good.pdf", fake_pdf("good"))
     await h.idle()
-    assert h.service.get_report(bad.id).status is ReportStatus.FAILED
-    assert h.service.get_report(good.id).status is ReportStatus.DONE
+    assert h.service.get_report(PID, bad.id).status is ReportStatus.FAILED
+    assert h.service.get_report(PID, good.id).status is ReportStatus.DONE
 
 
 async def test_unexpected_error_marks_failed_and_worker_survives(make_harness):
@@ -136,11 +136,11 @@ async def test_unexpected_error_marks_failed_and_worker_survives(make_harness):
     extractor.error = None
     good = await h.service.upload(PID, "good.pdf", fake_pdf("good"))
     await h.idle()
-    stored = h.service.get_report(bad.id)
+    stored = h.service.get_report(PID, bad.id)
     assert stored.status is ReportStatus.FAILED
     assert stored.error_message == UNEXPECTED_ERROR_MESSAGE
     assert "bug" not in stored.error_message
-    assert h.service.get_report(good.id).status is ReportStatus.DONE
+    assert h.service.get_report(PID, good.id).status is ReportStatus.DONE
 
 
 async def test_report_deleted_while_queued_does_not_stop_the_worker(make_harness):
@@ -150,7 +150,7 @@ async def test_report_deleted_while_queued_does_not_stop_the_worker(make_harness
     kept = await h.service.upload(PID, "kept.pdf", fake_pdf("kept"))
     h.start_worker()
     await h.idle()
-    assert h.service.get_report(kept.id).status is ReportStatus.DONE
+    assert h.service.get_report(PID, kept.id).status is ReportStatus.DONE
 
 
 # --- Concurrency and thread safety (NFR-04) ---------------------------------------------
@@ -170,8 +170,8 @@ async def test_two_workers_extract_two_reports_at_the_same_time(make_harness):
     first = await h.service.upload(PID, "a.pdf", fake_pdf("a"))
     second = await h.service.upload(PID, "b.pdf", fake_pdf("b"))
     await h.idle()
-    assert h.service.get_report(first.id).status is ReportStatus.DONE
-    assert h.service.get_report(second.id).status is ReportStatus.DONE
+    assert h.service.get_report(PID, first.id).status is ReportStatus.DONE
+    assert h.service.get_report(PID, second.id).status is ReportStatus.DONE
     assert len(extractor.thread_ids) == 2
 
 

@@ -3,11 +3,12 @@
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
+from app.core.patient import DEFAULT_PATIENT_ID
 from app.infrastructure.db.models import Base, PatientRow
 from app.infrastructure.db.nutrition_seed import seed_foods
 
-# Auralis is patient-facing with no login in scope; all data belongs to one demo patient.
-DEFAULT_PATIENT_ID = 1
+# Auralis is patient-facing with no login in scope; all data belongs to one demo patient
+# (DEFAULT_PATIENT_ID, defined in app.core.patient).
 DEFAULT_PATIENT_NAME = "Demo Patient"
 
 

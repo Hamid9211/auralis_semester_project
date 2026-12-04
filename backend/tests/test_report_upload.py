@@ -138,7 +138,7 @@ async def test_list_reports_newest_first(service):
 
 def test_get_unknown_report_raises_not_found(service):
     with pytest.raises(NotFoundError):
-        service.get_report(999)
+        service.get_report(PID, 999)
 
 
 # --- CA-06: interrupted reports and re-upload after failure -------------------------------
@@ -225,3 +225,26 @@ async def test_queued_log_has_the_report_id_but_not_the_file_name(service, caplo
         report = await service.upload(PID, "Ayesha_Khan_lab_report.pdf", fake_pdf())
     assert f"Report {report.id} queued" in caplog.text
     assert "Ayesha_Khan" not in caplog.text
+
+
+# --- CA-13 (INS-01 D-05, R14): a report is only visible to its own patient ---------------
+
+OTHER_PID = 2
+
+
+async def test_report_of_another_patient_is_not_found(service):
+    other = await service.upload(OTHER_PID, "theirs.pdf", fake_pdf("theirs"))
+    with pytest.raises(NotFoundError):
+        service.get_report(PID, other.id)
+
+
+async def test_own_report_is_returned(service):
+    mine = await service.upload(PID, "mine.pdf", fake_pdf("mine"))
+    assert service.get_report(PID, mine.id).id == mine.id
+
+
+async def test_not_found_message_does_not_reveal_that_the_report_exists(service):
+    other = await service.upload(OTHER_PID, "theirs.pdf", fake_pdf("theirs"))
+    with pytest.raises(NotFoundError) as foreign:
+        service.get_report(PID, other.id)
+    assert foreign.value.message == f"Lab report {other.id} does not exist."

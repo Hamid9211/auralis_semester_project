@@ -101,10 +101,14 @@ class ReportService:
         """All reports of a patient, newest first (FR-RA-05)."""
         return self._repository.find_by_patient(patient_id)
 
-    def get_report(self, report_id: int) -> LabReport:
-        """One report, or NotFoundError."""
+    def get_report(self, patient_id: int, report_id: int) -> LabReport:
+        """One report of this patient, or NotFoundError.
+
+        CA-13: another patient's report gives the same NotFoundError as a missing
+        one, so the response does not reveal that the report exists.
+        """
         report = self._repository.get(report_id)
-        if report is None:
+        if report is None or report.patient_id != patient_id:
             raise NotFoundError(f"Lab report {report_id} does not exist.")
         return report
 

@@ -11,9 +11,11 @@ import pytest
 from fastapi.testclient import TestClient
 from report_fakes import FakeGenerator
 
+from app.api.dependencies import current_patient_id
 from app.core.config import Settings
 from app.domain.lab_reports import ReportStatus
 from app.infrastructure.db.init_db import DEFAULT_PATIENT_ID
+from app.infrastructure.db.models import PatientRow
 from app.infrastructure.db.report_repository import SqlLabReportRepository
 from app.main import create_app
 
@@ -168,3 +170,35 @@ def test_failed_report_can_be_uploaded_again_through_the_api(client):
     reports = client.get("/api/reports").json()
     assert [r["filename"] for r in reports] == ["again.pdf"]
     assert reports[0]["id"] == response.json()["id"]
+
+
+# --- CA-13 (INS-01 D-05, R14): ownership through current_patient_id ----------------------
+
+def test_report_of_another_patient_returns_404(client):
+    report_id = _upload(client).json()["id"]
+    client.app.dependency_overrides[current_patient_id] = lambda: 2
+    try:
+        response = client.get(f"/api/reports/{report_id}")
+    finally:
+        client.app.dependency_overrides.clear()
+    assert response.status_code == 404
+    assert response.json()["error"]["code"] == "not_found"
+
+
+def _add_patient(client, patient_id: int) -> None:
+    with client.app.state.session_factory() as session:
+        session.add(PatientRow(id=patient_id, name=f"Patient {patient_id}"))
+        session.commit()
+
+
+def test_list_shows_only_the_callers_reports(client):
+    _add_patient(client, 2)
+    mine = _upload(client, name="mine.pdf").json()["id"]
+    client.app.dependency_overrides[current_patient_id] = lambda: 2
+    try:
+        assert client.get("/api/reports").json() == []
+        theirs = _upload(client, data=SAMPLE_PDF + b"\n%other", name="theirs.pdf").json()["id"]
+        assert [r["id"] for r in client.get("/api/reports").json()] == [theirs]
+    finally:
+        client.app.dependency_overrides.clear()
+    assert [r["id"] for r in client.get("/api/reports").json()] == [mine]
