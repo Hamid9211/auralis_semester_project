@@ -61,3 +61,9 @@ class InvalidMealError(InvalidReadingError):
     """
 
     code = "invalid_meal"
+
+
+class QueueFullError(AuralisError):
+    """Too many reports are waiting to be processed (CA-10, risk R13)."""
+
+    code = "queue_full"

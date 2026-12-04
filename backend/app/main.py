@@ -57,6 +57,7 @@ def build_report_service(settings: Settings, session_factory: sessionmaker[Sessi
         generator=explanation_generator or factory.create(),
         fallback=factory.create_fallback(),
         max_upload_bytes=settings.max_upload_bytes,
+        max_queued_reports=settings.max_queued_reports,
     )
 
 
