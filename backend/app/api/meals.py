@@ -5,8 +5,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request, status
 
+from app.api.dependencies import current_patient_id
 from app.api.meal_schemas import DailyTotalOut, FoodOut, MealImpactOut, MealIn, MealOut
-from app.infrastructure.db.init_db import DEFAULT_PATIENT_ID
 from app.services.meal_service import MealService
 
 router = APIRouter(tags=["meals"])
@@ -34,9 +34,10 @@ def search_foods(
 def log_meal(
     body: MealIn,
     service: Annotated[MealService, Depends(get_meal_service)],
+    patient_id: Annotated[int, Depends(current_patient_id)],
 ) -> MealOut:
     """Record a meal with its foods and portions (FR-ML-02, FR-ML-03)."""
-    meal = service.log_meal(DEFAULT_PATIENT_ID, body.meal_type, body.eaten_at,
+    meal = service.log_meal(patient_id, body.meal_type, body.eaten_at,
                             [(item.food_id, item.portion) for item in body.items])
     return MealOut.from_domain(meal)
 
@@ -44,16 +45,18 @@ def log_meal(
 @router.get("/meals")
 def list_meals(
     service: Annotated[MealService, Depends(get_meal_service)],
+    patient_id: Annotated[int, Depends(current_patient_id)],
     start: Annotated[datetime | None, Query()] = None,
     end: Annotated[datetime | None, Query()] = None,
 ) -> list[MealOut]:
     """Meals newest first, optionally between start and end."""
-    return [MealOut.from_domain(m) for m in service.list_meals(DEFAULT_PATIENT_ID, start, end)]
+    return [MealOut.from_domain(m) for m in service.list_meals(patient_id, start, end)]
 
 
 @router.get("/meals/daily-totals")
 def daily_totals(
     service: Annotated[MealService, Depends(get_meal_service)],
+    patient_id: Annotated[int, Depends(current_patient_id)],
     days: Annotated[int, Query()] = 7,
     tz_offset_minutes: Annotated[int, Query(
         ge=MIN_TZ_OFFSET_MINUTES, le=MAX_TZ_OFFSET_MINUTES,
@@ -61,14 +64,15 @@ def daily_totals(
     )] = 0,
 ) -> list[DailyTotalOut]:
     """Carbs and calories per local day, oldest first (FR-ML-04, DF-SYS-01)."""
-    totals = service.daily_totals(DEFAULT_PATIENT_ID, days, tz_offset_minutes)
+    totals = service.daily_totals(patient_id, days, tz_offset_minutes)
     return [DailyTotalOut.from_domain(t) for t in totals]
 
 
 @router.get("/meals/impact")
 def meal_impact(
     service: Annotated[MealService, Depends(get_meal_service)],
+    patient_id: Annotated[int, Depends(current_patient_id)],
     days: Annotated[int, Query()] = 7,
 ) -> list[MealImpactOut]:
     """Meals with their after-meal reading and a High flag (FR-ML-05)."""
-    return [MealImpactOut.from_domain(i) for i in service.meal_impact(DEFAULT_PATIENT_ID, days)]
+    return [MealImpactOut.from_domain(i) for i in service.meal_impact(patient_id, days)]

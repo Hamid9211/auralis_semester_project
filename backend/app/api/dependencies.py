@@ -6,6 +6,7 @@ from fastapi import Request
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
+from app.core.patient import DEFAULT_PATIENT_ID
 
 
 def get_settings(request: Request) -> Settings:
@@ -20,3 +21,12 @@ def get_db(request: Request) -> Iterator[Session]:
         yield session
     finally:
         session.close()
+
+
+def current_patient_id() -> int:
+    """The patient the request acts for (RF-4).
+
+    There is no login (D-12), so this is always the demo patient. Routers depend
+    on this function, so tests can override it to act as another patient.
+    """
+    return DEFAULT_PATIENT_ID
