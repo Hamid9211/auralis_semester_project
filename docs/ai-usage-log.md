@@ -183,3 +183,80 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Modifications made | |
 | Verification performed | Claims about existing code checked in the code (e.g. SHA-256 file hash and the UNIQUE constraint for 409); the parts for Meals and Lab reports are marked "to confirm when their pages are merged"; to be rehearsed with a stopwatch. |
 
+### Entry M3-10: RF-1 schema refactoring, food-search timing test and static-analysis run SA-8 (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), Claude Opus 5.5 |
+| Purpose | RF-1 (CA-08): remove the R0801 duplicate fields between `FoodOut`/`TrendReportOut` and the domain dataclasses. VA-04: automate the NFR-02 food-search timing check. SA-8: run and triage the M3 static analysis (Pylint app and tests, ESLint). |
+| Prompt / activity summary | Asked to record before/after Pylint, R0801 and line counts, refactor without changing any JSON response or test, write a TestClient timing test (20 searches, median < 300 ms, max < 1000 ms) on a file-backed seeded SQLite database, and run SA-8 on the RF-1 branch with every finding triaged and compared with SA-7. |
+| AI-generated material adopted | `backend/app/api/schema_fields.py` and the `FoodOut`/`TrendReportOut` changes (commit `50799ac`); `backend/tests/test_food_search_performance.py` (commit `c8d92c3`); `docs/m3/static-analysis-sa8.md`. |
+| Modifications made | |
+| Verification performed | RF-1: 346 tests pass unedited, coverage 100%, `pylint app` 9.98 → 10.00 with 0 R0801; raw responses of 13 requests (including `tz_offset_minutes` 0/300/−480 and `/openapi.json`) captured before and after and compared with `fc /b`, no differences. Timing test run with `pytest -s` (median 2.56 ms, max 12.90 ms); full suite 347 passed. SA-8 numbers taken from the commands listed in the document; the extra `--enable=all` run was compared with `dev` in a temporary worktree. |
+
+
+### Entry M3-11: CA-07 boundary tests, task B3 (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 |
+| Purpose | Close CA-07 (risk R11): automate the three boundary cases left untested at M2. |
+| Prompt / activity summary | Asked for task B3 as test-only commits: TC-RA-11 (a 255-character name ending in `.pdf` is accepted), TC-WB-01 (`create_db_engine` with a non-SQLite URL passes no SQLite `connect_args`, with `sqlalchemy.create_engine` monkeypatched) and TC-GL-02 (a non-numeric glucose value gives 422 on `value_mg_dl`). |
+| AI-generated material adopted | Tests in `backend/tests/test_report_upload.py`, `test_session.py` and `test_glucose_api.py` (commits `e9e6ef5`, `bd0861e`, `7f02558`); branch `test/ca-07-boundaries`, PR #30. |
+| Modifications made | |
+| Verification performed | The tests check existing behaviour, so they passed when written; each commit is labelled test-only. They pass in the full suite at `97f2a9f` (347 passed, 100% coverage, both Pylint runs 10.00/10). PR approved and merged by Muhammad Abubakar under the `dev` ruleset (merge `e516abf`). |
+
+### Entry M3-12: Meals page, task A3 (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 |
+| Purpose | Build the M3 Meals page on the A1 setup: food autocomplete with a 200 ms debounce, portion stepper 0.5–3 in steps of 0.5, meal type, live total and Save, 7-day daily totals chart, and a meal impact list with a "High after meal" badge. |
+| Prompt / activity summary | Asked for task A3 test-first, with pure logic in `src/lib/meals.ts` and typed endpoint functions in `src/api/meals.ts`, in four test → feat pairs (portion stepper, food search, live total and save, chart and impact list). |
+| AI-generated material adopted | `frontend/src/lib/meals.ts`, `frontend/src/api/meals.ts`, `frontend/src/pages/MealsPage.tsx` and their tests (commits `7082913` to `f704027`); branch `feature/frontend-meals`, PR #31. |
+| Modifications made | |
+| Verification performed | Each test commit failed before its feat commit (re-run in the M3 audit: `7082913` 3 failed, `87f97f2` 13 failed, `f9d6911` 19 failed; the next feat commits pass). At `fe1d203` all 174 frontend tests pass (re-run in the audit). The audit found that `df547ee` changed three tests' input method inside the feat commit (AU-01). PR approved and merged by Muhammad Abubakar (merge `11639c7`). |
+
+### Entry M3-13: DF-SYS-01, daily totals by the patient's local day (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 |
+| Purpose | Fix DF-SYS-01, found in system testing on 4 Dec: `GET /api/meals/daily-totals` grouped meals by UTC day, so the Meals chart showed some meals on the wrong local day. |
+| Prompt / activity summary | Asked for test → fix pairs on both sides: an optional `tz_offset_minutes` query parameter (−720..840, default 0, 422 on that field when out of range) used by `MealService.daily_totals`, and the frontend sending `-new Date().getTimezoneOffset()`. |
+| AI-generated material adopted | `backend/tests/test_meal_local_day.py`, the changes to `api/meals.py` and `services/meal_service.py`, and the changes to `frontend/src/api/meals.ts` and its test (commits `ead7c1a`, `9bf6a9c`, `81c12bb`, `fe1d203`); branch `fix/meals-daily-totals-local-day`, PR #32. |
+| Modifications made | |
+| Verification performed | `ead7c1a`: 11 failed, 335 passed; `9bf6a9c`: 346 passed. `81c12bb`: 2 failed; `fe1d203`: 174 passed. `pylint app` 9.98/10 at `8049d73` (SA-8; the 2 × R0801 were removed later by RF-1). Meals page re-checked in the browser and the screenshot retaken. PR approved and merged by Muhammad Abubakar (merge `8049d73`). |
+
+### Entry M3-14: Final risk register (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 |
+| Purpose | Write the final risk register for M1 to M3 (`docs/m3/risk-register.md`) with an evaluation of whether each mitigation worked. |
+| Prompt / activity summary | Asked to take R1–R14 from the SE431 M1 and M2 reports, add R15 (frontend–API contract drift) and R16 (demo-day failure), give P, I, priority, mitigation, owner, M1/M2/M3 status, M3 evidence and residual risk, and mark items that depend on Hamid's unmerged work as pending. Every number to come from the repository, GitHub or the PDFs. |
+| AI-generated material adopted | `docs/m3/risk-register.md`. |
+| Modifications made | |
+| Verification performed | M1 and M2 ratings checked against the text extracted from the two PDFs (Table V and Table XXIII). Commit counts from `git shortlog`; PR bases from the GitHub API; test names checked with `grep` and run in the suite (347 passed at `97f2a9f`); fault-seeding figures from `fault-seeding.md`. |
+
+### Entry M3-15: Process audit and CAPA closure (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 |
+| Purpose | Audit the M3 process against `docs/m3/sqap.md` and the guidelines, and record the status of every CAPA item (`docs/m3/audit-capa.md`). |
+| Prompt / activity summary | Asked to sample at least 3 test → feat pairs per member, check non-author approvals on every M3 PR with the GitHub REST API (no token, at most 60 requests), check the CI gates, the AI log and the records in `docs/`, raise nonconformities AU-n (including `df547ee` and any PR without a non-author approval), and list CA-01 to CA-20, DF-VA07-n, DF-SYS-01, DF-VA06-n and AU-n with status. |
+| AI-generated material adopted | `docs/m3/audit-capa.md`. |
+| Modifications made | |
+| Verification performed | 9 sampled test commits re-run in a temporary git worktree (Vitest or pytest) and seen failing, and their next commits seen passing. The three original `87f97f2` tests re-run against `df547ee` (3 timeouts), which confirmed AU-01. 16 GitHub API requests (the last refused with 403); approvals, bases and times copied from the responses. Every CAPA hash checked with `git log -1`. |
+
+### Entry M3-16: Final architecture document (responsible: Ahmad Uzair Shah)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), model Claude Opus 5.5 |
+| Purpose | Write the final SE423 architecture record (`docs/m3/architecture.md`): component and class diagrams of `dev`, the dependency rule, where the three patterns live, and the changes since M2. |
+| Prompt / activity summary | Asked for Mermaid diagrams (frontend pages → `api/*.ts` → REST routers → services → domain ← infrastructure, and the backend classes including `api/trends.py` and `api/schema_fields.py`), pattern locations as file:line, and a changes-since-M2 list with RF-3, RF-4 and D-12 marked pending Hamid's PR. |
+| AI-generated material adopted | `docs/m3/architecture.md`. |
+| Modifications made | |
+| Verification performed | Class, method and line numbers taken from `grep -n` on `97f2a9f`; the dependency-rule checks re-run with `grep` (only the four `DEFAULT_PATIENT_ID` imports, D-08); constructor dependencies checked in the source. |
