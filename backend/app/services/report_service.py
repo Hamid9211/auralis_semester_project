@@ -18,7 +18,6 @@ from app.core.exceptions import (
     DuplicateReportError,
     ExplanationError,
     ExtractionError,
-    InvalidFileError,
     NotFoundError,
     QueueFullError,
 )
@@ -33,12 +32,12 @@ from app.domain.lab_reports import (
     TextExtractor,
 )
 from app.services.lab_value_parser import LabValueParser
+from app.services.upload_validator import MAX_FILENAME_LENGTH, UploadValidator
+
+__all__ = ["MAX_FILENAME_LENGTH", "UNEXPECTED_ERROR_MESSAGE", "ReportService", "ReportWorker"]
 
 logger = get_logger("reports.service")
 
-PDF_SIGNATURE = b"%PDF-"
-PDF_EXTENSION = ".pdf"
-MAX_FILENAME_LENGTH = 255
 UNEXPECTED_ERROR_MESSAGE = "An unexpected error occurred while processing the report."
 INTERRUPTED_MESSAGE = "Processing was interrupted. Please upload the file again."
 QUEUE_FULL_MESSAGE = ("Too many reports are waiting to be processed. "
@@ -48,18 +47,20 @@ EXPLANATION_FAILED_MESSAGE = ("The lab values were read, but no explanation coul
 
 
 class ReportService:
-    """Validates uploads, queues them, and processes queued reports."""
+    """Stores validated uploads, queues them, and processes queued reports."""
 
     # Keyword-only dependencies and limits injected by the composition root (main.py).
     def __init__(self, *,  # pylint: disable=too-many-arguments
                  repository: LabReportRepository, extractor: TextExtractor,
                  generator: ExplanationGenerator, fallback: ExplanationGenerator,
-                 max_upload_bytes: int, max_queued_reports: int = 0) -> None:
+                 max_upload_bytes: int, max_queued_reports: int = 0,
+                 validator: UploadValidator | None = None) -> None:
         self._repository = repository
         self._extractor = extractor
         self._generator = generator
         self._fallback = fallback
-        self._max_upload_bytes = max_upload_bytes
+        # RF-3: upload checks live in UploadValidator; the default keeps old callers working.
+        self._validator = validator or UploadValidator(max_upload_bytes)
         self._parser = LabValueParser()
         # Private: callers cannot change report state without going through the lock.
         # CA-10: bounded (0 means unbounded, as in asyncio.Queue).
@@ -70,7 +71,7 @@ class ReportService:
 
     async def upload(self, patient_id: int, filename: str, data: bytes) -> LabReport:
         """Validate and store a new report, queue it, and return it as pending."""
-        clean_name = self._validate(filename, data)
+        clean_name = self._validator.validate(filename, data)
         file_hash = hashlib.sha256(data).hexdigest()
         async with self._lock:
             # CA-10: the room check, the insert and the put happen under one lock,
@@ -109,10 +110,14 @@ class ReportService:
         """All reports of a patient, newest first (FR-RA-05)."""
         return self._repository.find_by_patient(patient_id)
 
-    def get_report(self, report_id: int) -> LabReport:
-        """One report, or NotFoundError."""
+    def get_report(self, patient_id: int, report_id: int) -> LabReport:
+        """One report of this patient, or NotFoundError.
+
+        CA-13: another patient's report gives the same NotFoundError as a missing
+        one, so the response does not reveal that the report exists.
+        """
         report = self._repository.get(report_id)
-        if report is None:
+        if report is None or report.patient_id != patient_id:
             raise NotFoundError(f"Lab report {report_id} does not exist.")
         return report
 
@@ -174,31 +179,6 @@ class ReportService:
                           error_message: str | None = None) -> None:
         async with self._lock:
             self._repository.update_status(report_id, status, error_message)
-
-    # --- Validation (FR-RA-01, NFR-06) --------------------------------------------
-
-    def _validate(self, filename: str, data: bytes) -> str:
-        # Browsers on Windows may send a full path; keep only the file name.
-        name = (filename or "").replace("\\", "/").rsplit("/", 1)[-1].strip()
-        if not name:
-            raise InvalidFileError("A file name is required.")
-        if len(name) > MAX_FILENAME_LENGTH:
-            raise InvalidFileError(
-                f"The file name is longer than {MAX_FILENAME_LENGTH} characters.")
-        if not name.lower().endswith(PDF_EXTENSION):
-            raise InvalidFileError("Only PDF files can be uploaded.")
-        if not name[:-len(PDF_EXTENSION)].strip():
-            # CA-15: ".pdf" alone has an extension but no name.
-            raise InvalidFileError("The file needs a name before the .pdf extension.")
-        if not data:
-            raise InvalidFileError("The file is empty.")
-        if len(data) > self._max_upload_bytes:
-            # CA-16: the limit is binary (1024 x 1024), so the unit shown is MiB.
-            limit_mib = self._max_upload_bytes / (1024 * 1024)
-            raise InvalidFileError(f"The file is larger than {limit_mib:g} MiB.")
-        if not data.startswith(PDF_SIGNATURE):
-            raise InvalidFileError("The file is not a valid PDF.")
-        return name
 
 
 class ReportWorker:

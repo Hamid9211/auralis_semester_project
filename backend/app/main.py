@@ -36,6 +36,7 @@ from app.services.meal_service import MealService
 from app.services.report_service import ReportService, ReportWorker
 from app.services.trend_detectors import PostMealHighDetector, TimeOfDayLowDetector
 from app.services.trend_service import TrendService
+from app.services.upload_validator import UploadValidator
 
 # pylint: disable=unsubscriptable-object
 # False positive on sessionmaker[Session]; see the note in session.py.
@@ -58,6 +59,7 @@ def build_report_service(settings: Settings, session_factory: sessionmaker[Sessi
         fallback=factory.create_fallback(),
         max_upload_bytes=settings.max_upload_bytes,
         max_queued_reports=settings.max_queued_reports,
+        validator=UploadValidator(settings.max_upload_bytes),
     )
 
 
