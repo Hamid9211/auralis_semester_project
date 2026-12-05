@@ -20,6 +20,7 @@ from app.api.glucose import router as glucose_router
 from app.api.health import router as health_router
 from app.api.meals import router as meals_router
 from app.api.reports import router as reports_router
+from app.api.trends import router as trends_router
 from app.core.config import Settings
 from app.core.logging_config import configure_logging, get_logger
 from app.domain.lab_reports import ExplanationGenerator, TextExtractor
@@ -35,6 +36,7 @@ from app.services.meal_service import MealService
 from app.services.report_service import ReportService, ReportWorker
 from app.services.trend_detectors import PostMealHighDetector, TimeOfDayLowDetector
 from app.services.trend_service import TrendService
+from app.services.upload_validator import UploadValidator
 
 # pylint: disable=unsubscriptable-object
 # False positive on sessionmaker[Session]; see the note in session.py.
@@ -56,6 +58,8 @@ def build_report_service(settings: Settings, session_factory: sessionmaker[Sessi
         generator=explanation_generator or factory.create(),
         fallback=factory.create_fallback(),
         max_upload_bytes=settings.max_upload_bytes,
+        max_queued_reports=settings.max_queued_reports,
+        validator=UploadValidator(settings.max_upload_bytes),
     )
 
 
@@ -117,4 +121,5 @@ def create_app(settings: Settings | None = None, *,
     app.include_router(reports_router, prefix=API_PREFIX)
     app.include_router(glucose_router, prefix=API_PREFIX)
     app.include_router(meals_router, prefix=API_PREFIX)
+    app.include_router(trends_router, prefix=API_PREFIX)
     return app

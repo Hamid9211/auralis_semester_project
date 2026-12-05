@@ -91,15 +91,22 @@ class MealService:
 
     # --- FR-ML-04 -----------------------------------------------------------------------
 
-    def daily_totals(self, patient_id: int, days: int = 7) -> list[DailyTotal]:
-        """Carbs and calories per day (UTC days), oldest first; days without meals are 0."""
+    def daily_totals(self, patient_id: int, days: int = 7,
+                     tz_offset_minutes: int = 0) -> list[DailyTotal]:
+        """Carbs and calories per local calendar day, oldest first; days without meals are 0.
+
+        tz_offset_minutes is the patient's offset east of UTC (300 for Pakistan); "today"
+        and each meal's day are taken after shifting by it, so the days are local dates
+        (DF-SYS-01). An offset of 0 gives UTC days.
+        """
         self._check_period(days)
-        today = self._glucose.now().date()
+        shift = timedelta(minutes=tz_offset_minutes)
+        today = (self._glucose.now() + shift).date()
         first_day = today - timedelta(days=days - 1)
-        start = datetime.combine(first_day, time.min, tzinfo=timezone.utc)
+        start = datetime.combine(first_day, time.min, tzinfo=timezone.utc) - shift
         by_day: dict = defaultdict(list)
         for meal in self._meals.find_by_patient(patient_id, start=start):
-            by_day[meal.eaten_at.date()].append(meal)
+            by_day[(meal.eaten_at + shift).date()].append(meal)
         totals = []
         for offset in range(days):
             day = first_day + timedelta(days=offset)

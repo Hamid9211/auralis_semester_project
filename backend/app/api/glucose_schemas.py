@@ -4,6 +4,7 @@ from datetime import datetime
 
 from pydantic import BaseModel, Field
 
+from app.api.schema_fields import field_values, fields_model
 from app.domain.glucose import (
     MAX_GLUCOSE_MG_DL,
     MIN_GLUCOSE_MG_DL,
@@ -64,23 +65,18 @@ class FindingOut(BaseModel):
                    reading_ids=list(finding.reading_ids))
 
 
-class TrendReportOut(BaseModel):
+_TrendReportFields = fields_model(TrendReport, exclude=("findings", "readings"))
+
+
+class TrendReportOut(_TrendReportFields):
     """Trend analysis for one period."""
 
-    days: int
-    total: int
-    low: int
-    in_range: int
-    high: int
-    time_in_range_percent: float | None
     findings: list[FindingOut]
     points: list[TrendPointOut]
 
     @classmethod
     def from_domain(cls, report: TrendReport) -> "TrendReportOut":
         """Build the response from a domain report; chart points oldest first."""
-        return cls(days=report.days, total=report.total, low=report.low,
-                   in_range=report.in_range, high=report.high,
-                   time_in_range_percent=report.time_in_range_percent,
+        return cls(**field_values(report, _TrendReportFields),
                    findings=[FindingOut.from_domain(f) for f in report.findings],
                    points=[TrendPointOut.from_domain(r) for r in reversed(report.readings)])

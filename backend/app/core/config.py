@@ -10,6 +10,7 @@ _DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
 _DEFAULT_LLM_TIMEOUT_SECONDS = 15.0
 _DEFAULT_MAX_UPLOAD_MB = 5
 _DEFAULT_CORS_ORIGINS = "http://localhost:5173"
+_DEFAULT_MAX_QUEUED_REPORTS = 20
 
 
 @dataclass(frozen=True)
@@ -26,6 +27,8 @@ class Settings:
     llm_timeout_seconds: float = _DEFAULT_LLM_TIMEOUT_SECONDS
     max_upload_bytes: int = _DEFAULT_MAX_UPLOAD_MB * 1024 * 1024
     cors_origins: tuple[str, ...] = (_DEFAULT_CORS_ORIGINS,)
+    # CA-10: uploads waiting for a worker; more are refused with 503.
+    max_queued_reports: int = _DEFAULT_MAX_QUEUED_REPORTS
 
     @property
     def llm_enabled(self) -> bool:
@@ -48,4 +51,6 @@ class Settings:
             * 1024
             * 1024,
             cors_origins=tuple(o.strip() for o in origins.split(",") if o.strip()),
+            max_queued_reports=int(
+                os.getenv("MAX_QUEUED_REPORTS", str(_DEFAULT_MAX_QUEUED_REPORTS))),
         )

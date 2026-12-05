@@ -93,6 +93,16 @@ def test_largest_group_is_reported():
     assert findings[0].message.startswith("3 low readings")
 
 
+def test_equal_sized_later_group_does_not_replace_the_first():
+    # Basis path T3 with a tie (VA-05): two different groups of 2 lows, 08:00/08:30 and
+    # 19:00/19:30. A later group replaces the best one only when it is strictly larger,
+    # so the first group is reported. Kills seeded fault F5 (> changed to >=).
+    readings = _readings((60, BEFORE, 0), (60, BEFORE, 30), (60, BEFORE, 660), (60, BEFORE, 690))
+    findings = TimeOfDayLowDetector().detect(readings)
+    assert len(findings) == 1
+    assert findings[0].reading_ids == (1, 2)
+
+
 def test_no_readings_gives_no_findings():
     assert not PostMealHighDetector().detect([])
     assert not TimeOfDayLowDetector().detect([])

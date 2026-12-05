@@ -37,6 +37,13 @@ def test_out_of_range_value_returns_422_on_that_field(client, value):
     assert response.json()["error"]["fields"][0]["field"] == "value_mg_dl"
 
 
+def test_non_numeric_value_returns_422_on_that_field(client):
+    # TC-GL-02, CA-07: invalid equivalence class (not a number) for value_mg_dl.
+    response = _post(client, value="abc")
+    assert response.status_code == 422
+    assert response.json()["error"]["fields"][0]["field"] == "value_mg_dl"
+
+
 def test_future_reading_returns_422_invalid_reading(client):
     response = _post(client, hours_ago=-1)
     assert response.status_code == 422

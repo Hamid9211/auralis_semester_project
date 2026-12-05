@@ -16,6 +16,7 @@ from app.core.exceptions import (
     InvalidFileError,
     InvalidReadingError,
     NotFoundError,
+    QueueFullError,
 )
 from app.core.logging_config import get_logger
 
@@ -28,6 +29,7 @@ STATUS_BY_ERROR: dict[type[AuralisError], int] = {
     DuplicateReportError: 409,
     ExtractionError: 422,
     ExplanationError: 502,
+    QueueFullError: 503,
 }
 DEFAULT_STATUS = 500
 
