@@ -137,17 +137,17 @@ Sources: SE431 M2 report, Table XXIV (CA-01 to CA-19); `static-analysis-sa8.md` 
 | CA-07 | Test review | Three boundaries untested | Uzair | Open (M3) | **Closed** | `e9e6ef5` (TC-RA-11), `bd0861e` (TC-WB-01), `7f02558` (TC-GL-02); PR #30, merge `e516abf` | Abubakar (pending) |
 | CA-08 | SA F-08 | 2 × R0801 duplicate schema fields | Uzair | Open (M3) | **Closed** | RF-1 `50799ac`, PR #33, merge `97f2a9f`; `pylint app` 10.00/10 with 0 R0801 (SA-8) | Abubakar (pending) |
 | CA-09 | SCM, PR #5 | PR merged into `main` instead of `dev` | Hamid | Closed | Closed | `a44efde`; 0 wrong-base PRs in #22–#34 (C2) | Uzair (this audit) |
-| CA-10 | INS-01 D-01 (C8) | Upload queue unbounded (R13) | Hamid | Open (M3) | **Open, pending Hamid's PR** (B1) | – | – |
+| CA-10 | INS-01 D-01 (C8) | Upload queue unbounded (R13) | Hamid | Open (M3) | **Closed** | test `3e0a7c6` (failed first), fix `350ca3c`; PR #37, merge `dfeb0b5`; `MAX_QUEUED_REPORTS` (default 20), 503 `queue_full` | Abubakar (PR #37 approval) |
 | CA-11 | INS-01 D-03 (C3) | Re-upload not atomic | Hamid | Closed | Closed | `82cbb36`, `7a82b5a`, PR #19 | Abubakar (M2) |
 | CA-12 | INS-01 D-04 (C6) | File name written to the log | Hamid | Closed | Closed | `d4b2630`, `fe752bf`, PR #19 | Abubakar (M2) |
-| CA-13 | INS-01 D-05 (C9) | No ownership check on a report (R14) | Hamid | Open (M3) | **Open, pending Hamid's PR** (B2, after RF-4) | – | – |
+| CA-13 | INS-01 D-05 (C9) | No ownership check on a report (R14) | Hamid | Open (M3) | **Closed** | RF-4 `a7bc87b`; tests `dcdb508` (13 failed first), fix `b00d9ed`; PR #38, merge `16bbc3a` | Abubakar (PR #38 approval) |
 | CA-14 | INS-01 D-07 (C5, C12) | Template fallback unguarded | Hamid | Closed | Closed | `911a2de`, `92eaee9`, PR #19 | Abubakar (M2) |
 | CA-15 | INS-01 D-08 | Empty stem `.pdf` accepted | Hamid | Closed | Closed | `2ce03ff`, `2f35db1`, PR #19 | Abubakar (M2) |
 | CA-16 | INS-01 D-09 (C11) | MiB/MB message | Hamid | Closed | Closed | `fda5b70`, `e26718c`, PR #19 | Abubakar (M2) |
 | CA-17 | INS-01 D-11 (C10) | `thread-safety.md` not updated | Hamid | Closed | Closed | `9fb5398`, PR #19 | Abubakar (M2) |
 | CA-18 | Report review, NFR-07 | CI did not enforce coverage | Abubakar | Closed | Closed | `7e81d06`, PR #22; `ci.yml` line 32 | Uzair (this audit) |
 | CA-19 | SCM | Force push allowed; stale hashes | Hamid | Closed | Closed | `9af53a9`, PR #22; ruleset screenshot in SE431 M2 (Fig. 5). The ruleset was not re-read in M3 (AU-06) | Abubakar (M2) |
-| CA-20 | SA-8 F-09 | Dead `unsubscriptable-object` suppression in `models.py:8` (R10) | Hamid | – | **Open, pending Hamid's PR**: remove it if CI on Python 3.12 still gives 10.00/10, else record why it stays | `static-analysis-sa8.md` §5 | – |
+| CA-20 | SA-8 F-09 | Dead `unsubscriptable-object` suppression in `models.py:8` (R10) | Hamid | – | **Closed** | `10ee27f`, PR #40, merge `65e799c`; `--enable=useless-suppression` gives I0021 before and no message after; CI Pylint 10.00/10 on Python 3.12 | Uzair (PR #40 approval) |
 
 ### 5.2 Defects from M3 validation and system testing
 
@@ -165,7 +165,7 @@ AU-01 to AU-07 as in §4. Open: AU-01, AU-03, AU-04, AU-05, AU-06, AU-07. Closed
 
 | | Closed | Open |
 |---|---|---|
-| CA-01 to CA-20 | 16 (CA-01–04, 06–09, 11, 12, 14–19) | 4: CA-05 (re-measure on `m3-final`), CA-10, CA-13, CA-20 (all three pending Hamid's PR) |
+| CA-01 to CA-20 | 19 (CA-01–04, 06–20) | 1: CA-05 (re-measure on `m3-final`) |
 | DF-VA07-1 to -9 | 9 | 0 |
 | DF-SYS-01 | 1 | 0 |
 | DF-VA06-n | – | pending VA-06 |

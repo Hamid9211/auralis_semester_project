@@ -115,7 +115,7 @@ $ git shortlog -sne --all
     41  Ahmad Uzair Shah <ahmaaduzaaair@gmail.com>
      2  Ahmaduzairshah12 <151768891+Ahmaduzairshah12@users.noreply.github.com>
 ```
-Finding: Uzair's GitHub no-reply address is not in `.mailmap`. Its 2 commits are the web merges of PRs #36 and #40, so the no-merge commit counts below are not affected; add the line `Ahmad Uzair Shah <ahmaaduzaaair@gmail.com> Ahmaduzairshah12 <151768891+Ahmaduzairshah12@users.noreply.github.com>` to `.mailmap` (owner: Abubakar).
+Finding: Uzair's GitHub no-reply address is not in `.mailmap`. Its 2 commits are the web merges of PRs #36 and #40, so the no-merge commit counts below are not affected; add the line `Ahmad Uzair Shah <ahmaaduzaaair@gmail.com> Ahmaduzairshah12 <151768891+Ahmaduzairshah12@users.noreply.github.com>` to `.mailmap` (owner: Abubakar). Fixed after `m3-final` on branch `docs/m3-closeout` (the line is now in `.mailmap`).
 
 Commits per member since `m2-baseline` (no merges): Muhammad Abubakar 42, Ahmad Uzair Shah 23, Muhammad Hamid Quyyum 17 (`git shortlog -sne --no-merges m2-baseline..1f96903`); with merge commits: 48, 24 (+2 under the no-reply address), 37.
 
