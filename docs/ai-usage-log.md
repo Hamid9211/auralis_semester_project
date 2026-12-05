@@ -269,7 +269,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Close CA-10 (INS-01 D-01, risk R13): limit the report upload queue and refuse uploads with 503 when it is full. |
 | Prompt / activity summary | Asked for `MAX_QUEUED_REPORTS` in the frozen `Settings`, a `QueueFullError` mapped to 503 with code `queue_full`, and the room check, insert and queue put under the existing lock; test commit first, run and shown failing. |
 | AI-generated material adopted | `tests/test_report_queue_limit.py`, config tests (`3e0a7c6`); `core/config.py`, `core/exceptions.py`, `api/error_handlers.py`, `services/report_service.py`, `main.py`, `.env.example` (`350ca3c`); PR #37. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | Test commit failed (ImportError `QueueFullError`, 2 config tests); after the fix 354 tests passed, 100% statement and branch coverage, `pylint app` and tests 10.00/10; frontend lint, tests and build passed. |
 
 ### Entry M3-18: RF-4 and CA-13, patient id dependency and report ownership (responsible: Muhammad Hamid Quyyum)
@@ -280,7 +280,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Remove deviation D-08 (API importing infrastructure) with RF-4, then close CA-13 (INS-01 D-05, risk R14) and complete D-12. |
 | Prompt / activity summary | Asked to move `DEFAULT_PATIENT_ID` to `core`, add `current_patient_id()` and use it in every router (import and dependency lines only in the other members' routers), record before/after evidence, then add ownership tests and the check in `get_report`. |
 | AI-generated material adopted | `core/patient.py`, `api/dependencies.py`, router changes (`a7bc87b`); ownership tests (`dcdb508`); `get_report(patient_id, report_id)` (`b00d9ed`); PR #38. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | `grep` before: 4 `api/` modules imported `app.infrastructure`; after: none; 347 tests before and after with no test edited; Pylint 10.00/10 before and after. CA-13 tests failed (13 failed, 339 passed), then 352 passed with 100% coverage. |
 
 ### Entry M3-19: RF-3, UploadValidator (responsible: Muhammad Hamid Quyyum)
@@ -291,7 +291,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | SE423 refactoring RF-3: move the upload checks out of `ReportService` into their own class. |
 | Prompt / activity summary | Asked for an `UploadValidator` in `services/`, injected through the constructor with a default so no test changes, wired in `main.py`, with radon, line-count and Pylint measurements before and after. |
 | AI-generated material adopted | `services/upload_validator.py`, changes to `services/report_service.py` and `main.py` (`78d40d3`); PR #39. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | `radon cc -s`: `_validate` B (9) removed; `report_service.py` 230 → 207 lines, average A (2.28) → A (1.88); 347 tests before and after with no test edited; `pylint app` 10.00/10. |
 
 ### Entry M3-20: CA-20 and the CI dependency pin (responsible: Muhammad Hamid Quyyum)
@@ -302,7 +302,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Close CA-20 (SA-8 F-09): remove the dead `unsubscriptable-object` suppression; investigate the CI failure found while checking it. |
 | Prompt / activity summary | Asked to show `pylint app --enable=useless-suppression` before and after, push, and check CI on Python 3.12. The CI tests step failed; the cause was reproduced in a fresh Python 3.12 venv and fixed with a version pin. |
 | AI-generated material adopted | `models.py` change (`10ee27f`, PR #40); `opentelemetry-api<1.46` in `requirements.txt` (`aea81ba`, PR #36). |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | I0021 at `models.py:8` before, no messages after; CI Pylint steps passed on Python 3.12 (no E1136). Fresh 3.12 venv: 59 tests failed with opentelemetry-api 1.46.0, 351 passed with 1.45.2; with the pin 347 passed. |
 
 ### Entry M3-21: Three more lab report layouts, risk R3 (responsible: Muhammad Hamid Quyyum)
@@ -313,7 +313,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Reduce risk R3 (lab values misread from other layouts) with three more parser fixtures. |
 | Prompt / activity summary | No anonymised real reports were available, so asked for three synthetic PDFs generated with PyMuPDF (table, inline "Name: value unit (range)", two-column with header and footer) and tests with the real expected values; fix any layout that fails. |
 | AI-generated material adopted | `tests/fixtures/make_layout_samples.py`, three PDFs, `tests/test_lab_layouts.py` (`c3d3fca`); parser gap change in `services/lab_value_parser.py` (`a01d6ed`); PR #41. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | Table layout failed (2 failed, 349 passed): PyMuPDF puts each cell on its own line; after the fix 351 passed, 100% coverage, Pylint 10.00/10; existing parser tests unchanged and passing. |
 
 ### Entry M3-22: Lab reports page, task A4 (responsible: Muhammad Hamid Quyyum)
@@ -324,7 +324,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Build the Lab reports page: upload with client checks, list with status badges and polling, detail with values, explanation tag and error messages. |
 | Prompt / activity summary | Asked for test → feat pairs in Vitest, pure logic in `src/lib/reports.ts`, reuse of the shared client, hooks and UI components, and real timers in the polling tests through an interval prop; then screenshots of every page state from a local build. |
 | AI-generated material adopted | `pages/ReportsPage.tsx`, `api/reports.ts`, `lib/reports.ts` and their tests (`d474a27` to `a1cc8e2`); PR #42; screenshots in `project-files/m3-screenshots/`. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | Each test commit failed first (6, 18 and 18 failing tests); after each feat commit lint, all frontend tests and the build passed (230 tests at the end); `ReportsPage.test.tsx` repeated 3 times to rule out timing flakiness; frontend coverage 95.36% statements. |
 
 ### Entry M3-23: Validation runs VA-02, VA-03 and VA-04 (responsible: Muhammad Hamid Quyyum)
@@ -335,7 +335,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Run the validation activities VA-02 (LLM failure), VA-03 (100 concurrent uploads) and VA-04 (≈ 5 MiB report under 30 s). |
 | Prompt / activity summary | Asked to run the API with an invalid key, a 1 s timeout and Groq unreachable, to repeat the concurrency tests 3 times, and to time 3 uploads of a valid PDF just under 5 MiB; record times and responses and stop all servers. |
 | AI-generated material adopted | Measurement scripts (kept outside the repository) and the results in `docs/m3/test-execution.md` §5. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | VA-02: 3 of 3 runs done with a template explanation and 4 values; VA-03: 3 of 3 runs pass; VA-04: 0.127 s, 0.229 s and 0.156 s against 30 s; server logs kept with the commands. |
 
 ### Entry M3-24: Test execution and coverage report (responsible: Muhammad Hamid Quyyum)
@@ -346,7 +346,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write `docs/m3/test-execution.md`: every designed test case mapped to its automated test and actual result on the M3 build, coverage, validation results and defects. |
 | Prompt / activity summary | Asked for TC-ID → requirement → test → result tables generated from the JUnit XML of the final run (not typed by hand), real coverage output, and VA and defect status by reference. |
 | AI-generated material adopted | `docs/m3/test-execution.md`. |
-| Modifications made | |
+| Modifications made | VA-06: chose to mark it pending rather than wait for the record. |
 | Verification performed | Every listed test resolved in the JUnit output (no "Missing" rows); totals compared with the pytest and Vitest summaries of B0. |
 
 ### Entry M3-25: RTM v3 and SCM record (responsible: Muhammad Hamid Quyyum)
@@ -357,7 +357,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write `docs/m3/rtm-v3.md`: every FR and NFR with design element, code, tests, evidence and status; the SCM record. |
 | Prompt / activity summary | Asked to extend RTM v2 to M3, read the rulesets and merge settings from the GitHub API, and list the M3 PRs, tags, `.mailmap` and merge policy. |
 | AI-generated material adopted | `docs/m3/rtm-v3.md`. |
-| Modifications made | |
+| Modifications made | Merge policy corrected: a non-author approves, and anyone (including the author) may then merge; self-merges after a non-author approval are not nonconformities. PR table fetched with my token after the public API was rate-limited (recorded in the document). |
 | Verification performed | Code paths and test names checked with `grep` and the collected test list; rulesets read from the API; PR table from the GitHub API (state=all), fetched with the owner's token because the unauthenticated limit was exhausted; 21 PRs, every review and merger listed. |
 
 ### Entry M3-26: GQM m3-final column (responsible: Muhammad Hamid Quyyum)
@@ -368,7 +368,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Fill the `m3-final` column of `docs/m3/gqm.md` (Abubakar's file) from the final measurements, with one sentence of interpretation per question. |
 | Prompt / activity summary | Asked to fill only the empty column from `final-measurements.md` and add the interpretations, without changing other columns. |
 | AI-generated material adopted | `m3-final` column and interpretation sentences in `docs/m3/gqm.md`. |
-| Modifications made | |
+| Modifications made | None; adopted as generated after review. |
 | Verification performed | Each value compared with the command output in `final-measurements.md`; `git diff` shows only the column and the sentences changed. |
 
 ### Entry M3-27: SQAP sections 5 to 7 and integration (responsible: Muhammad Hamid Quyyum)
@@ -379,7 +379,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write SQAP §5–7 following the IEEE 730-2014 outline of SE431 M1 (Table III) and check §1–4 against the final state. |
 | Prompt / activity summary | Asked for product and process assurance, waivers and deviations (INS-02, VA-07 tester, synthetic layouts), task repetition, non-conformance, and records, each pointing to a real artifact; §5.2.3 and §6.5 not applicable with the M1 reasons. |
 | AI-generated material adopted | `docs/m3/sqap.md` §5–7 and the listed fixes in §1–4. |
-| Modifications made | |
+| Modifications made | Same merge-policy correction as M3-25 in §4.4 and §6; VA-06 marked pending. |
 | Verification performed | Clause list compared with SE431 M1 Table III; every referenced file and PR checked to exist; numbers taken from `final-measurements.md`. |
 
 ### Entry M3-28: Final README (responsible: Muhammad Hamid Quyyum)
@@ -390,5 +390,5 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Final M3 status in `README.md`: module status table, the Meals and Lab reports pages; setup steps kept from VA-07. |
 | Prompt / activity summary | Asked to update only the status table and page descriptions, keep the setup steps corrected in VA-07, and remove the `git checkout dev` line (VA-07 follow-up). |
 | AI-generated material adopted | `README.md` changes. |
-| Modifications made | |
+| Modifications made | Same merge-policy wording as M3-25. |
 | Verification performed | Setup steps compared with `fresh-install-va07.md` Run 2; links and commands checked. |
