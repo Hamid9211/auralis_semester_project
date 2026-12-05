@@ -107,7 +107,7 @@ Product and project risks are managed in the risk register started at M1 and upd
 |---|---|---|---|---|
 | R1 | Groq LLM unavailable | 6 | Mitigated | VA-02 with a real timeout or bad key (B4) |
 | R2 | Race in report processing | 6 | Mitigated | VA-03 repeated on the final build |
-| R3 | Lab values misread from other layouts | 6 | Open | three more real layouts as parser fixtures |
+| R3 | Lab values misread from other layouts | 6 | Open | three more layouts as parser fixtures (synthetic, no anonymised real reports were available; §6.3) |
 | R4 | Wrong glucose classification | 3 | Mitigated | basis paths, boundary suite and fault seeding (VA-05) |
 | R5 | Nutrition table inaccurate | 4 | Mitigated | meal-total boundaries (VA-05, Uzair) |
 | R6 | Integration failures | 9 | Mitigated | frontend CI job; R15 |
@@ -162,7 +162,7 @@ Versions as installed on 3 Dec 2026 (`pip show`, `npm ls --depth=0`, `--version`
 | Testing | Test first: a `test:` commit seen failing, then `feat:`/`fix:`; test-only commits for existing code are labelled as such; tests named after the behaviour and traced to requirement or test-case IDs | commit history (SCM evidence); reviews |
 | Coverage | ≥ 60% statements for the backend (NFR-07) | CI: `pytest --cov=app --cov-fail-under=60` |
 | Branches | `feature/<module>-<desc>`, `fix/`, `refactor/`, `test/`, `docs/`, `chore/` from the latest `dev`; never commit to `dev` or `main` | rulesets on `dev` and `main` |
-| Pull requests | Base `dev`; one approval by a non-author; merge commits only (no squash, no rebase); no force pushes | rulesets (CA-09, CA-19); the backend CI check is required. Recommendation: also mark the `frontend` and `gitleaks` jobs as required checks |
+| Pull requests | Base `dev`; one approval by a non-author (anyone may then merge); merge commits only (no squash, no rebase); no force pushes | rulesets (CA-09, CA-19): one approval, force push and deletion blocked, the `backend` check required. Merge commits only is a team convention: the rulesets still allow squash and rebase (`rtm-v3.md` §3.2). Recommendation: allow only merge commits and also require the `frontend` and `gitleaks` checks |
 | Commit messages | Prefixes `test:`, `feat:`, `fix:`, `refactor:`, `docs:`, `ci:`, `chore:` with a scope; committed from the member's own account (CA-05); identities unified by `.mailmap` | reviews; GQM Q3 |
 | Secrets | `.env` git-ignored; only `.env.example` files with empty keys committed | gitleaks job (V-09) |
 | AI use | Every AI-assisted task logged in `docs/ai-usage-log.md` (tool, purpose, prompt summary, material adopted, modifications by the member, verification) | reviews |
@@ -184,20 +184,156 @@ Resources: three members, their laptops (Windows, PowerShell or Command Prompt),
 
 ## 5. Activities, outcomes and tasks
 
-To be completed by Muhammad Hamid Quyyum.
+Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the activity, who did it, the outcome and the record that proves it. Numbers are measured on the frozen build `dev` at `1f96903` (B0; the content of `m3-final`) unless another build is named.
 
 ### 5.1 Product assurance
 
-To be completed by Muhammad Hamid Quyyum.
+#### 5.1.1 Evaluate plans for conformance
+
+| Plan | Checked against | By | Outcome / record |
+|---|---|---|---|
+| This SQAP (§1–4 Abubakar, §5–7 Hamid) | Project guideline [1]; IEEE 730-2014 outline (SE431 M1, Table III) | the other author, through the PR review | Every Table III clause has a section; §5.2.3 and §6.5 are recorded as not applicable with the M1 reasons |
+| V&V plan (SE431 M2, §IV, IEEE 1012-2016) | Guideline [1]; this SQAP | Abubakar (M2) | V-01 to V-09 and VA-01 to VA-08 executed or carried to M3; status in `test-execution.md` §5 |
+| Milestone 3 team plan [11] | Guideline [1] (M3 rubric) | all, at gate G1 | Tasks A1–A4, B1–B4, RF-1–RF-4 each have an owner and a gate (§4.5) |
+
+#### 5.1.2 Evaluate product for conformance
+
+| Activity | Scope | Outcome | Record |
+|---|---|---|---|
+| Requirements traceability | every FR and NFR of M1 | RTM v3: 26 V, 1 P (NFR-05, VA-06 not recorded), 0 N of 27 | `docs/m3/rtm-v3.md` |
+| Fagan inspection INS-01 (M2) | `services/report_service.py` | defects D-01 to D-11 → CA-10 to CA-17; all closed at `m3-final` (CA-10 and CA-13 in M3) | SE431 M2 §II; `audit-capa.md` §5.1 |
+| INS-02 (planned for M3) | trend detectors | **waived** (§6.3); the same code was covered by basis-path testing and fault seeding (VA-05) | `basis-paths-trends.md`, `fault-seeding.md` |
+| Static analysis SA-1 to SA-6 (M2) | `app/` and `tests/` | E1136 false positives (CA-01) and test-code findings (CA-02 to CA-04) fixed; 10.00/10 on both | SE431 M2 §III, Table runs |
+| Static analysis SA-7, SA-8 (M3) | backend and the new frontend | SA-8: findings F-01 to F-09; F-08 closed by RF-1 (CA-08), F-09 by CA-20 | `static-analysis-sa8.md` |
+| Design integrity (SE423) | design vs. code, deviations D-01 to D-12 | every deviation justified; D-08 removed by RF-4, D-12 done with CA-13 | `design-integrity.md`, `architecture.md` |
+| Quality gates in CI | every push and PR | `pylint app` ≥ 8.0, tests ≥ 8.0, coverage ≥ 60%, ESLint, Vitest, build, gitleaks | `.github/workflows/ci.yml`; Actions runs |
+
+#### 5.1.3 Evaluate product for acceptability
+
+| Activity | Outcome | Record |
+|---|---|---|
+| Black-box and white-box test cases of SE431 M2 (TC-GL, TC-TA, TC-ML, TC-RA, TC-WB) and the M3 cases | 49 of 49 pass on the frozen build `1f96903` | `test-execution.md` §2–3 |
+| Automated suites | backend 363 tests, 100% statements, 100% branches; frontend 230 tests, 95.36% statements | `test-execution.md` §4 |
+| Validation VA-02 (LLM failure → template) | 3 of 3 runs done with a template explanation | `test-execution.md` §5 |
+| VA-03 (100 concurrent uploads) | 3 of 3 runs pass | `test-execution.md` §5 |
+| VA-04 (≈ 5 MiB report < 30 s, NFR-02) | 3 of 3 runs below 0.25 s (template explanation) | `test-execution.md` §5 |
+| VA-05 basis paths and fault seeding | see the record | `basis-paths-trends.md`, `fault-seeding.md` |
+| VA-06 usability walkthrough (NFR-05) | not recorded at `1f96903` (audit finding AU-07) | pending (Ahmad Uzair Shah) |
+| VA-07 fresh install (NFR-08) | Run 2 completed without problems | `fresh-install-va07.md` |
+
+#### 5.1.4 Evaluate product life cycle support
+
+- The README setup steps were executed from a clean clone in VA-07 (`fresh-install-va07.md`); the defects found (DF-VA07-1 to 9) were fixed in PR #29 and the second run succeeded.
+- CI rebuilds the whole system on every push (`backend`, `frontend`, `gitleaks` jobs). An unpinned dependency (opentelemetry-api 1.46.0) broke every CI run on 4 Dec 2026; it was found in CI, reproduced in a fresh Python 3.12 environment and fixed by a version pin (PR #36). Lesson recorded in §6.7.
+- The demo is run from a local build without network access to the LLM (`demo-script.md`, R16).
+
+#### 5.1.5 Measure products
+
+Product measures are collected for the GQM programme (`gqm.md`, column `m3-final`): test counts, statement and branch coverage, Pylint scores, cyclomatic complexity (`radon cc -a app`), lines of code, and defect counts by source. Values: `gqm.md` (B3) and `test-execution.md` §4.
 
 ### 5.2 Process assurance
 
-To be completed by Muhammad Hamid Quyyum.
+#### 5.2.1 Evaluate life cycle processes
+
+| Process | Check | Outcome | Record |
+|---|---|---|---|
+| Test-first development | every behaviour has a `test:` commit seen failing before its `feat:`/`fix:`; test-only commits for existing code are labelled as such | audit C1 sample; Hamid's M3 pairs listed in the PR descriptions (#37, #38, #41, #42) | `audit-capa.md` §3 |
+| Branching and PRs | work branches from `dev`; PRs into `dev`; merge commits only; no direct pushes | 21 M3 PRs (#22–#42), all into `dev`, all merged with a merge commit (release PR into `main`) | `rtm-v3.md` §3 (SCM) |
+| Independent review | every PR approved by a non-author before merge | 21 of 21; review depth is audit finding AU-03 (most approvals have no comment) | `audit-capa.md` C2; `rtm-v3.md` §3 |
+| CI | required checks green before merge | see Actions history; the pin incident of 4 Dec in §6.7 | GitHub Actions |
+| AI use | every AI-assisted task logged with verification and the member's own modifications | log complete for M1–M3 | `docs/ai-usage-log.md` |
+
+#### 5.2.2 Evaluate environments
+
+The development environments (Windows 11, Python 3.12/3.13, Node 22–26) and CI (`ubuntu-latest`, Python 3.12, Node 26) differ in OS and minor versions. Differences found:
+- Python 3.13 locally vs. 3.12 in CI: CA-20 was confirmed on CI before it was closed (Pylint passed on 3.12).
+- Unpinned dependencies: a fresh CI install pulled a newer opentelemetry-api than the local venvs; pinned in PR #36.
+- Versions in use are listed in §4.3 and in SA-8 §2.
+
+#### 5.2.3 Evaluate subcontractor processes
+
+Not applicable: no subcontractors; third-party libraries are covered by 4.3 (SE431 M1, Table III).
+
+#### 5.2.4 Measure processes
+
+Process measures in `gqm.md`: commits per member since `m2-baseline` (`.mailmap` applied), PRs with a non-author approval, review time, defects by source and CAPA closure. Values for `m3-final` in `gqm.md` (B3).
+
+#### 5.2.5 Assess staff skill and knowledge
+
+Each member explains their own work in internal reviews and the individual Q&A on demo day (`demo-script.md`, questions per member). PR descriptions state what changed and how it was verified, so reviewers can question the author.
 
 ## 6. Additional considerations
 
-To be completed by Muhammad Hamid Quyyum.
+### 6.1 Contract review
+
+The guideline and rubric [1] were reviewed at the start of M3; the task list A1–A4, B1–B4 and RF-1–RF-4 [11] maps every rubric item to an owner.
+
+### 6.2 Quality measurement
+
+NFR-07 thresholds are enforced in CI: `pylint app --fail-under=8.0`, `pylint --recursive=y tests --rcfile=tests/.pylintrc --fail-under=8.0`, `pytest --cov-fail-under=60`, and for the frontend `npm run lint`, `npm test -- --run`, `npm run build`. Final values: `test-execution.md` §4.
+
+### 6.3 Waivers and deviations
+
+| ID | Planned | What happened | Justification | Approved / recorded |
+|---|---|---|---|---|
+| W-01 (INS-02) | A second Fagan inspection in M3 (trend detectors) | Waived | Dropped for time; the same code was covered by basis-path testing (every basis path has a test) and fault seeding (VA-05) | `basis-paths-trends.md`, `fault-seeding.md`; this section |
+| W-02 (VA-07 tester) | VA-07 by a tester from the paired team on the tester's own machine | Run on Muhammad Abubakar's laptop, before the final README | Setup problems had to be found in time to fix them before submission | `fresh-install-va07.md` §1 |
+| D-01 to D-12 | M1 design | Deviations from the SE423 M1 design | Each justified; D-08 removed (RF-4), D-12 done (CA-13) | `design-integrity.md` |
+| Synthetic layouts (R3) | "three more real layouts" (§4.2) | Three synthetic PDFs | No anonymised real reports were available; the layouts are typical (table, inline, two-column) | `backend/tests/fixtures/make_layout_samples.py`; PR #41 |
+
+### 6.4 Task repetition
+
+After every corrective action the full checks are repeated: the whole backend suite with coverage, both Pylint runs and, when the frontend is touched, lint, tests and build. In M3:
+- CA-10, CA-13, CA-20 and the R3 parser fix: whole suite and both Pylint runs before each `fix:` commit (PR descriptions #37, #38, #40, #41).
+- CA-20 was re-checked on the CI Python version before closure.
+- VA-03 was repeated 3 times on the final code.
+- VA-07 was run twice (before and after DF-VA07 fixes).
+- The measurement set of `test-execution.md` was repeated on `m3-final` (B0).
+
+### 6.5 Risk of fraud
+
+Not applicable: no financial transactions or contracts (SE431 M1, Table III).
+
+### 6.6 Communication strategy
+
+Decisions and defects are recorded in the repository: PR descriptions and review comments, the CAPA register (`audit-capa.md`), the deviation table (`design-integrity.md`) and this plan.
+
+### 6.7 Non-conformance process
+
+1. **Record.** Each defect or nonconformance gets an ID: CA-nn (CAPA register), DF-xx-n (system and validation testing), AU-nn (audit findings), with source, severity, owner and evidence (`audit-capa.md`).
+2. **Correct.** The owner fixes it on a branch: failing test first, then the fix (§4.4). The fix and its PR are linked in the register.
+3. **Verify.** A member other than the owner verifies closure (§4.1); the checks of §6.4 are repeated.
+4. **Prevent.** Where a cause can recur, a preventive action is added, e.g. the ruleset change after CA-09/CA-19, `.mailmap` for CA-05, the dependency pin after the CI incident of 4 Dec 2026.
+
+Status on the frozen build: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a process measure); of the M3 defects, DF-CI-01 and DF-R3-01 are closed and DF-API-01 is open (proposed CA-21 to CA-23, `test-execution.md` §6). The register itself is `audit-capa.md` (owner: Ahmad Uzair Shah).
 
 ## 7. SQA records
 
-To be completed by Muhammad Hamid Quyyum.
+### 7.1 Analyze, identify, collect, file, maintain and dispose
+
+| Record | Location | Owner |
+|---|---|---|
+| SQA plan | `docs/m3/sqap.md` | Abubakar, Hamid |
+| Quality requirements, RTM v1, risk register v1 | SE431 M1 report | team |
+| V&V plan, test design, INS-01, SA-1 to SA-6, RTM v2, CAPA register (M2) | SE431 M2 report | team |
+| Thread-safety strategy, static analysis M2 | `docs/m2/thread-safety.md`, `docs/m2/static-analysis.md` | Hamid, Uzair |
+| Static analysis SA-8 | `docs/m3/static-analysis-sa8.md` | Uzair |
+| Basis paths, fault seeding (VA-05) | `docs/m3/basis-paths-trends.md`, `docs/m3/fault-seeding.md` | Abubakar |
+| Fresh install (VA-07) | `docs/m3/fresh-install-va07.md` | Abubakar |
+| Usability walkthrough (VA-06) | not yet in the repository (AU-07) | Uzair |
+| Test execution and coverage report (VA-02 to VA-04) | `docs/m3/test-execution.md` | Hamid |
+| RTM v3 and SCM record | `docs/m3/rtm-v3.md` | Hamid |
+| GQM programme | `docs/m3/gqm.md` | Abubakar |
+| Final risk register | `docs/m3/risk-register.md` | Uzair |
+| Audit and CAPA closure | `docs/m3/audit-capa.md` | Uzair |
+| Architecture, design integrity (SE423) | `docs/m3/architecture.md`, `docs/m3/design-integrity.md` | Uzair, Hamid |
+| AI usage | `docs/ai-usage-log.md` | all |
+| CI results | GitHub Actions run history | automatic |
+| Reviews | GitHub pull requests (descriptions, reviews, comments) | all |
+| Baselines | tags `m1-baseline`, `m2-baseline`, `m3-final` | Hamid |
+
+Records stay in the repository until the end of the course (SE431 M1, Table III). Raw measurement logs used to fill the documents are kept by the member who ran them and summarised with the exact commands in the documents.
+
+### 7.2 Availability of records
+
+All records are in the repository `Hamid9211/auralis_semester_project` (branch `main` at tag `m3-final`) and on GitHub (PRs, Actions), available to all members and the instructor.
