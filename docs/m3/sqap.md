@@ -200,7 +200,7 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 
 | Activity | Scope | Outcome | Record |
 |---|---|---|---|
-| Requirements traceability | every FR and NFR of M1 | RTM v3: 26 V, 1 P (NFR-05, VA-06 not recorded), 0 N of 27 | `docs/m3/rtm-v3.md` |
+| Requirements traceability | every FR and NFR of M1 | RTM v3: 27 V, 0 P, 0 N of 27 (NFR-05 V since the VA-06 record of 6 Dec 2026) | `docs/m3/rtm-v3.md` |
 | Fagan inspection INS-01 (M2) | `services/report_service.py` | defects D-01 to D-11 → CA-10 to CA-17; all closed at `m3-final` (CA-10 and CA-13 in M3) | SE431 M2 §II; `audit-capa.md` §5.1 |
 | INS-02 (planned for M3) | trend detectors | **waived** (§6.3); the same code was covered by basis-path testing and fault seeding (VA-05) | `basis-paths-trends.md`, `fault-seeding.md` |
 | Static analysis SA-1 to SA-6 (M2) | `app/` and `tests/` | E1136 false positives (CA-01) and test-code findings (CA-02 to CA-04) fixed; 10.00/10 on both | SE431 M2 §III, Table runs |
@@ -218,7 +218,7 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 | VA-03 (100 concurrent uploads) | 3 of 3 runs pass | `test-execution.md` §5 |
 | VA-04 (≈ 5 MiB report < 30 s, NFR-02) | 3 of 3 runs below 0.25 s (template explanation) | `test-execution.md` §5 |
 | VA-05 basis paths and fault seeding | see the record | `basis-paths-trends.md`, `fault-seeding.md` |
-| VA-06 usability walkthrough (NFR-05) | not recorded at `1f96903` (audit finding AU-07) | pending (Ahmad Uzair Shah) |
+| VA-06 usability walkthrough (NFR-05) | 6 Dec 2026, one non-team participant: glucose reading in 3 interactions, field-level error shown and understood; the meal task took 6 interactions, above the §1 objective "reading or meal in ≤ 4", recorded as a deviation (NFR-05 V for glucose logging); DF-VA06-1 to 3 raised | done (`usability-va06.md`, observer Ahmad Uzair Shah) |
 | VA-07 fresh install (NFR-08) | Run 2 completed without problems | `fresh-install-va07.md` |
 
 #### 5.1.4 Evaluate product life cycle support
@@ -320,7 +320,7 @@ Status on the frozen build: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a pro
 | Static analysis SA-8 | `docs/m3/static-analysis-sa8.md` | Uzair |
 | Basis paths, fault seeding (VA-05) | `docs/m3/basis-paths-trends.md`, `docs/m3/fault-seeding.md` | Abubakar |
 | Fresh install (VA-07) | `docs/m3/fresh-install-va07.md` | Abubakar |
-| Usability walkthrough (VA-06) | not yet in the repository (AU-07) | Uzair |
+| Usability walkthrough (VA-06) | `docs/m3/usability-va06.md` | Uzair |
 | Test execution and coverage report (VA-02 to VA-04) | `docs/m3/test-execution.md` | Hamid |
 | RTM v3 and SCM record | `docs/m3/rtm-v3.md` | Hamid |
 | GQM programme | `docs/m3/gqm.md` | Abubakar |

@@ -1,6 +1,7 @@
 # Process audit and CAPA closure (Milestone 3)
 
 Auditor: Ahmad Uzair Shah. Reviewer: Muhammad Hamid Quyyum (SQAP §4.1). Audit carried out on 4 Dec 2026.
+Updated to the final build on 6 Dec 2026 by Muhammad Hamid Quyyum; reviewed by Ahmad Uzair Shah in the PR.
 
 ## 1. Scope, criteria and independence
 
@@ -102,7 +103,7 @@ Result: all gates are present. Not verified: whether the `frontend` and `gitleak
 | Basis paths, fault seeding, GQM, SQAP §1–4, design integrity, demo script, VA-07 | Abubakar | present (PR #28, #29) |
 | SA-8 | Uzair | present (this branch) |
 | Final risk register, audit and CAPA, `architecture.md` | Uzair | added on this branch |
-| VA-06 usability | Uzair | **not yet written**: the walkthrough notes have not been supplied |
+| VA-06 usability | Uzair | present: `usability-va06.md` (written by Hamid from Uzair's notes, 6 Dec 2026) |
 | SQAP §5–7 and integration | Hamid | "To be completed" in `sqap.md`; **open, pending Hamid's PR** |
 | Test execution and coverage report, RTM v3 and SCM, GQM `m3-final` column | Hamid | not present; **open, pending Hamid's PR** |
 
@@ -116,7 +117,7 @@ Result: all gates are present. Not verified: whether the `frontend` and `gitleak
 | AU-04 | Observation (schedule, R7) | No M3 commits or PRs by Hamid at `97f2a9f`; A4, B1, B2, B4, RF-3 and his records are not merged one day before G2 (Sat 5 Dec) | `git shortlog -sn --no-merges m2-baseline..origin/dev`: Abubakar 42, Uzair 17; C2 table | Major (several CAPA items and risks depend on it) | Muhammad Hamid Quyyum | Merge the open work before G2 or record what is deferred | **Open, pending Hamid's PR** |
 | AU-05 | Observation (Guidelines §9) | "Modifications made" is empty in all M3 AI-log entries | `docs/ai-usage-log.md`, M3-1 to M3-16 | Minor | each member for their own entries | Fill in before the `m3-final` tag | Open |
 | AU-06 | Observation (SQAP §4.4 recommendation) | Could not confirm that the `frontend` and `gitleaks` jobs are required status checks | API request refused (403, rate limit) | Minor | Muhammad Hamid Quyyum (rulesets) | Check the ruleset settings and add a screenshot to the SCM evidence | **Open, pending Hamid's PR** (SCM record) |
-| AU-07 | Observation (VA-06 record) | The VA-06 usability walkthrough is not recorded yet, so NFR-05 has no validation record and DF-VA06-n is unknown | C5 | Minor | Ahmad Uzair Shah | Write `docs/m3/usability-va06.md` from the walkthrough notes | Open |
+| AU-07 | Observation (VA-06 record) | The VA-06 usability walkthrough is not recorded yet, so NFR-05 has no validation record and DF-VA06-n is unknown | C5 | Minor | Ahmad Uzair Shah | Write `docs/m3/usability-va06.md` from the walkthrough notes | **Closed** 6 Dec 2026: `usability-va06.md` written from Uzair's notes; NFR-05 V for glucose logging, meal count 6 recorded as a deviation; DF-VA06-1 to 3 raised |
 
 No PR was merged without a non-author approval in M3.
 
@@ -158,11 +159,13 @@ Sources: SE431 M2 report, Table XXIV (CA-01 to CA-19); `static-analysis-sa8.md` 
 | DF-SYS-02 | System testing, 6 Dec | With a real Groq key the Lab reports page showed the LLM explanation with literal Markdown markers (`**HbA1c 6.8 %** – ...`): the adapter returned the model text unchanged and the prompt did not ask for plain text (severity low) | Hamid | **Closed** | Corrective action: `SYSTEM_PROMPT` asks for plain text without Markdown, and `to_plain_text` in `groq_adapter.py` strips emphasis, headings and bullets (test `5311d57` failed first, fix `1adbdfe`, branch `fix/df-sys-02-llm-markdown`). Verified by the 19 tests in `test_llm_plain_text.py` (382 pass, 100% coverage) and by the screenshots `FR-RA-03_llm_explanation_card_after_fix` and `FR-RA-03_llm_explanation_viewport_after_fix`, retaken after DF-SYS-03 (held by Hamid, not in the repository). Verified by: reviewer of the PR (pending) |
 | DF-SYS-03 | DF-SYS-02 re-test, 6 Dec | With `openai/gpt-oss-120b` LLM explanations were cut off mid-sentence and stored as complete: reasoning tokens use the same `MAX_TOKENS = 400` budget (2 of 3 calls ended with `finish_reason` "length") and the adapter never checked `finish_reason` (severity medium) | Hamid | **Closed** | Corrective action: in `groq_adapter.py` a `finish_reason` of "length" raises `ExplanationError`, so the existing template fallback is used, and `MAX_TOKENS` is 1024 (test `09fa6cf` failed first, fix `3031d95`, branch `fix/df-sys-02-llm-markdown`). Verified by the 4 tests in `test_llm_cut_off.py` (386 pass, 100% coverage) and by the re-test with both gpt-oss models (reports 4 and 5 complete, `llm`). Verified by: reviewer of the PR (pending) |
 | DF-SYS-04 | DF-SYS-03 re-test, 6 Dec | A fresh install with a valid Groq key never used the LLM: (1) the default `GROQ_MODEL` `llama-3.1-8b-instant` (`core/config.py`, `.env.example`) was shut down by Groq on 16 Aug 2026 (https://console.groq.com/docs/deprecations), so a fresh install with a valid key always used the template; (2) with the replacement `openai/gpt-oss-20b` at the default reasoning effort, hidden reasoning used up the 1024-token budget: 12 direct calls on 6 Dec, default effort 4 of 6 cut off (1003–1022 reasoning tokens), `reasoning_effort="low"` 6 of 6 complete (about 11 reasoning, 215 total tokens); the first re-test fell back to the template (severity low) | Hamid | **Closed** | Corrective action: tests `799bdea` (2 failed: default and `.env.example` still `llama-3.1-8b-instant`), fix `6b00cbf` (default `openai/gpt-oss-20b` in `core/config.py` and `.env.example`, comment pointing to the deprecations page); tests `db6f268` (2 failed: no `reasoning_effort` for gpt-oss), fix `245582d` (the adapter sends `reasoning_effort="low"` when the model starts with `openai/gpt-oss`; other models get no parameter) (branch `fix/df-sys-02-llm-markdown`). Verified by the 4 new tests (392 pass, 100% coverage) and by the re-test: 3 of 3 uploads `done`, `llm`, complete, all 4 values, no Markdown. Observation, not fixed: an empty `GROQ_MODEL=` line in `.env` is read as `""` instead of the default. Verified by: reviewer of the PR (pending) |
-| DF-VA06-n | VA-06 | Not yet known: the walkthrough is not recorded (AU-07) | Uzair | Open | – |
+| DF-VA06-1 | VA-06 (6 Dec) | The meal type was left on its default (Breakfast) for a lunch (T2) (severity low) | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 | `usability-va06.md` §4. Proposed: default the meal type from the time of day, and/or show the meal type next to Save |
+| DF-VA06-2 | VA-06 (6 Dec) | Brown rice was chosen instead of white rice from the suggestions (T2) (severity low) | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 | `usability-va06.md` §4. Proposed: show the full food name more prominently in the suggestion list and the item list |
+| DF-VA06-3 | VA-06 (6 Dec) | The + button steps the portion by 0.5; the participant expected 1 → 2 and named it the most confusing part (T2, final question) (severity low) | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 | `usability-va06.md` §4. Proposed: label the stepper "portions (½ steps)" or show "1½ portions" |
 
 ### 5.3 Audit findings
 
-AU-01 to AU-07 as in §4. Open: AU-01, AU-03, AU-04, AU-05, AU-06, AU-07. Closed: AU-02.
+AU-01 to AU-07 as in §4. Open: AU-01, AU-03, AU-04, AU-05, AU-06. Closed: AU-02, AU-07.
 
 ### 5.4 Summary
 
@@ -171,8 +174,8 @@ AU-01 to AU-07 as in §4. Open: AU-01, AU-03, AU-04, AU-05, AU-06, AU-07. Closed
 | CA-01 to CA-20 | 19 (CA-01–04, 06–20) | 1: CA-05 (re-measure on `m3-final`) |
 | DF-VA07-1 to -9 | 9 | 0 |
 | DF-SYS-01 to DF-SYS-04 | 4 | 0 |
-| DF-VA06-n | – | pending VA-06 |
-| AU-01 to AU-07 | 1 | 6 |
+| DF-VA06-1 to -3 | 0 | 3 (proposed improvements for after M3) |
+| AU-01 to AU-07 | 2 | 5 |
 
 ## 6. Conclusion
 

@@ -123,7 +123,7 @@ Not covered: `App.tsx`, `Layout.tsx` and `PagePlaceholder.tsx` (routing and layo
 | VA-03 | NFR-04 | the two 100-concurrent-upload tests, 3 times | 3 of 3 runs pass; "processed exactly once" 0.04 s, 0.11 s, 0.07 s; "stored once" 0.01 s each | this section |
 | VA-04 | NFR-02 | 3 valid PDFs of 5,238,784 bytes (99.92% of 5 MiB) containing the sample values, uploaded through the running API, timed until done | 0.127 s, 0.229 s, 0.156 s against the 30 s target: **pass**. LLM disabled (template); with a key the Groq call adds its latency, capped by `LLM_TIMEOUT_SECONDS` | this section |
 | VA-05 | NFR-01 | basis paths and fault seeding of the trend code | see the records | `basis-paths-trends.md`, `fault-seeding.md` (Abubakar) |
-| VA-06 | NFR-05 | usability walkthrough | **not recorded** at `1f96903` (audit finding AU-07) | pending (Uzair) |
+| VA-06 | NFR-05 | usability walkthrough with one non-team participant (6 Dec 2026, observer Uzair) | T1 glucose reading: 3 interactions (target ≤ 4); T3 value 700: "Glucose must be between 20 and 600 mg/dL." shown under the field and understood; T2 meal: 6 interactions (recorded deviation from the SQAP wording "reading or meal"); findings DF-VA06-1 to 3 | **pass** for glucose logging (`usability-va06.md`) |
 | VA-07 | NFR-08 | fresh install from the README | Run 2: about 11 minutes, no problems | `fresh-install-va07.md` (Abubakar) |
 
 VA-02 to VA-04 ran on 4 to 5 Dec 2026 on a local merge of `dev` with PRs #36 to #42 (the same code as `1f96903`), Windows 11, `uvicorn app.main:create_app --factory`, a new SQLite file per run. Screenshots of every Lab reports page state (upload, rejections, badges, values table, template explanation, 409, failed report, 503) are kept with the SE431 report evidence.
