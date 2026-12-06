@@ -191,7 +191,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | RF-1 (CA-08): remove the R0801 duplicate fields between `FoodOut`/`TrendReportOut` and the domain dataclasses. VA-04: automate the NFR-02 food-search timing check. SA-8: run and triage the M3 static analysis (Pylint app and tests, ESLint). |
 | Prompt / activity summary | Asked to record before/after Pylint, R0801 and line counts, refactor without changing any JSON response or test, write a TestClient timing test (20 searches, median < 300 ms, max < 1000 ms) on a file-backed seeded SQLite database, and run SA-8 on the RF-1 branch with every finding triaged and compared with SA-7. |
 | AI-generated material adopted | `backend/app/api/schema_fields.py` and the `FoodOut`/`TrendReportOut` changes (commit `50799ac`); `backend/tests/test_food_search_performance.py` (commit `c8d92c3`); `docs/m3/static-analysis-sa8.md`. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation (`50799ac` in PR #33, `c8d92c3` in PR #34, `9f558d8` in PR #35); RF-1 and the timing test were approved unchanged by Muhammad Abubakar (PRs #33, #34), and SA-8 by Muhammad Hamid Quyyum in PR #35 ("looks good to me"). (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | RF-1: 346 tests pass unedited, coverage 100%, `pylint app` 9.98 → 10.00 with 0 R0801; raw responses of 13 requests (including `tz_offset_minutes` 0/300/−480 and `/openapi.json`) captured before and after and compared with `fc /b`, no differences. Timing test run with `pytest -s` (median 2.56 ms, max 12.90 ms); full suite 347 passed. SA-8 numbers taken from the commands listed in the document; the extra `--enable=all` run was compared with `dev` in a temporary worktree. |
 
 
@@ -203,7 +203,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Close CA-07 (risk R11): automate the three boundary cases left untested at M2. |
 | Prompt / activity summary | Asked for task B3 as test-only commits: TC-RA-11 (a 255-character name ending in `.pdf` is accepted), TC-WB-01 (`create_db_engine` with a non-SQLite URL passes no SQLite `connect_args`, with `sqlalchemy.create_engine` monkeypatched) and TC-GL-02 (a non-numeric glucose value gives 422 on `value_mg_dl`). |
 | AI-generated material adopted | Tests in `backend/tests/test_report_upload.py`, `test_session.py` and `test_glucose_api.py` (commits `e9e6ef5`, `bd0861e`, `7f02558`); branch `test/ca-07-boundaries`, PR #30. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation (`e9e6ef5`, `bd0861e`, `7f02558`); the tests were reviewed and approved unchanged by Muhammad Abubakar in PR #30. (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | The tests check existing behaviour, so they passed when written; each commit is labelled test-only. They pass in the full suite at `97f2a9f` (347 passed, 100% coverage, both Pylint runs 10.00/10). PR approved and merged by Muhammad Abubakar under the `dev` ruleset (merge `e516abf`). |
 
 ### Entry M3-12: Meals page, task A3 (responsible: Ahmad Uzair Shah)
@@ -214,7 +214,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Build the M3 Meals page on the A1 setup: food autocomplete with a 200 ms debounce, portion stepper 0.5–3 in steps of 0.5, meal type, live total and Save, 7-day daily totals chart, and a meal impact list with a "High after meal" badge. |
 | Prompt / activity summary | Asked for task A3 test-first, with pure logic in `src/lib/meals.ts` and typed endpoint functions in `src/api/meals.ts`, in four test → feat pairs (portion stepper, food search, live total and save, chart and impact list). |
 | AI-generated material adopted | `frontend/src/lib/meals.ts`, `frontend/src/api/meals.ts`, `frontend/src/pages/MealsPage.tsx` and their tests (commits `7082913` to `f704027`); branch `feature/frontend-meals`, PR #31. |
-| Modifications made | |
+| Modifications made | In the `feat:` commit `df547ee` the input of three tests from `87f97f2` was changed from `userEvent.type` to `fireEvent.change` (assertions unchanged), recorded as audit finding AU-01. `api/meals.ts` was changed later for DF-SYS-01 (`fe1d203`, PR #32, entry M3-13). Approved by Muhammad Abubakar in PR #31. (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | Each test commit failed before its feat commit (re-run in the M3 audit: `7082913` 3 failed, `87f97f2` 13 failed, `f9d6911` 19 failed; the next feat commits pass). At `fe1d203` all 174 frontend tests pass (re-run in the audit). The audit found that `df547ee` changed three tests' input method inside the feat commit (AU-01). PR approved and merged by Muhammad Abubakar (merge `11639c7`). |
 
 ### Entry M3-13: DF-SYS-01, daily totals by the patient's local day (responsible: Ahmad Uzair Shah)
@@ -225,7 +225,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Fix DF-SYS-01, found in system testing on 4 Dec: `GET /api/meals/daily-totals` grouped meals by UTC day, so the Meals chart showed some meals on the wrong local day. |
 | Prompt / activity summary | Asked for test → fix pairs on both sides: an optional `tz_offset_minutes` query parameter (−720..840, default 0, 422 on that field when out of range) used by `MealService.daily_totals`, and the frontend sending `-new Date().getTimezoneOffset()`. |
 | AI-generated material adopted | `backend/tests/test_meal_local_day.py`, the changes to `api/meals.py` and `services/meal_service.py`, and the changes to `frontend/src/api/meals.ts` and its test (commits `ead7c1a`, `9bf6a9c`, `81c12bb`, `fe1d203`); branch `fix/meals-daily-totals-local-day`, PR #32. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation (`ead7c1a`, `9bf6a9c`, `81c12bb`, `fe1d203`); the output was reviewed and approved unchanged by Muhammad Abubakar in PR #32. (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | `ead7c1a`: 11 failed, 335 passed; `9bf6a9c`: 346 passed. `81c12bb`: 2 failed; `fe1d203`: 174 passed. `pylint app` 9.98/10 at `8049d73` (SA-8; the 2 × R0801 were removed later by RF-1). Meals page re-checked in the browser and the screenshot retaken. PR approved and merged by Muhammad Abubakar (merge `8049d73`). |
 
 ### Entry M3-14: Final risk register (responsible: Ahmad Uzair Shah)
@@ -236,7 +236,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write the final risk register for M1 to M3 (`docs/m3/risk-register.md`) with an evaluation of whether each mitigation worked. |
 | Prompt / activity summary | Asked to take R1–R14 from the SE431 M1 and M2 reports, add R15 (frontend–API contract drift) and R16 (demo-day failure), give P, I, priority, mitigation, owner, M1/M2/M3 status, M3 evidence and residual risk, and mark items that depend on Hamid's unmerged work as pending. Every number to come from the repository, GitHub or the PDFs. |
 | AI-generated material adopted | `docs/m3/risk-register.md`. |
-| Modifications made | |
+| Modifications made | No change by Uzair found after generation (`a994b62`); approved by Muhammad Hamid Quyyum in PR #35 ("looks good to me"). The 6 Dec update to the final build was made by Hamid on `docs/m3-final-docs` (`e9e180d`). (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | M1 and M2 ratings checked against the text extracted from the two PDFs (Table V and Table XXIII). Commit counts from `git shortlog`; PR bases from the GitHub API; test names checked with `grep` and run in the suite (347 passed at `97f2a9f`); fault-seeding figures from `fault-seeding.md`. |
 
 ### Entry M3-15: Process audit and CAPA closure (responsible: Ahmad Uzair Shah)
@@ -247,7 +247,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Audit the M3 process against `docs/m3/sqap.md` and the guidelines, and record the status of every CAPA item (`docs/m3/audit-capa.md`). |
 | Prompt / activity summary | Asked to sample at least 3 test → feat pairs per member, check non-author approvals on every M3 PR with the GitHub REST API (no token, at most 60 requests), check the CI gates, the AI log and the records in `docs/`, raise nonconformities AU-n (including `df547ee` and any PR without a non-author approval), and list CA-01 to CA-20, DF-VA07-n, DF-SYS-01, DF-VA06-n and AU-n with status. |
 | AI-generated material adopted | `docs/m3/audit-capa.md`. |
-| Modifications made | |
+| Modifications made | No change by Uzair found after generation (`0a6e841`); approved by Muhammad Hamid Quyyum in PR #35 ("looks good to me"). The 6 Dec data update was made by Hamid on `docs/m3-final-docs` (`65eb6a9`), with the items about Hamid's own work left for Uzair to verify. (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | 9 sampled test commits re-run in a temporary git worktree (Vitest or pytest) and seen failing, and their next commits seen passing. The three original `87f97f2` tests re-run against `df547ee` (3 timeouts), which confirmed AU-01. 16 GitHub API requests (the last refused with 403); approvals, bases and times copied from the responses. Every CAPA hash checked with `git log -1`. |
 
 ### Entry M3-16: Final architecture document (responsible: Ahmad Uzair Shah)
@@ -258,7 +258,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write the final SE423 architecture record (`docs/m3/architecture.md`): component and class diagrams of `dev`, the dependency rule, where the three patterns live, and the changes since M2. |
 | Prompt / activity summary | Asked for Mermaid diagrams (frontend pages → `api/*.ts` → REST routers → services → domain ← infrastructure, and the backend classes including `api/trends.py` and `api/schema_fields.py`), pattern locations as file:line, and a changes-since-M2 list with RF-3, RF-4 and D-12 marked pending Hamid's PR. |
 | AI-generated material adopted | `docs/m3/architecture.md`. |
-| Modifications made | |
+| Modifications made | No change by Uzair found after generation (`f75cb2a`); approved by Muhammad Hamid Quyyum in PR #35 ("looks good to me"). The 6 Dec update to the final build was made by Hamid on `docs/m3-final-docs` (`7a67e79`). (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | Class, method and line numbers taken from `grep -n` on `97f2a9f`; the dependency-rule checks re-run with `grep` (only the four `DEFAULT_PATIENT_ID` imports, D-08); constructor dependencies checked in the source. |
 
 ### Entry M3-17: CA-10, bounded upload queue (responsible: Muhammad Hamid Quyyum)
@@ -412,5 +412,5 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write the VA-06 usability walkthrough record (NFR-05) from the observer's notes, and update the rows that depend on it. |
 | Prompt / activity summary | Asked to write `docs/m3/usability-va06.md` only from Uzair's walkthrough notes of 6 Dec 2026 (participant P1, tasks T1–T3, counting rule, quotes, ease ratings, final question), to use the exact UI labels from the code where the notes paraphrase them, and to add nothing the notes do not say; findings DF-VA06-1 to 3. When the SQAP wording of NFR-05 ("reading or meal in ≤ 4 interactions") conflicted with the meal task's 6 interactions, the developer decided to record NFR-05 as V for glucose logging with the meal count as a stated deviation. |
 | AI-generated material adopted | `docs/m3/usability-va06.md`; the VA-06 rows in `audit-capa.md` (AU-07 closed, DF-VA06-1 to 3), `test-execution.md`, `rtm-v3.md` (NFR-05 V, 27 V) and `sqap.md` §5–7 (commit `6bea940`, branch `docs/m3-final-docs`). |
-| Modifications made | |
+| Modifications made | The content comes only from Uzair's walkthrough notes. One recorded decision changed the result: NFR-05 is V for glucose logging, with the meal task's 6 interactions stated as a deviation from the SQAP wording (`usability-va06.md` §5, commit `6bea940`; team decision of 6 Dec 2026). (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | Every UI label checked in the code on FINAL and cited with file:line (`ReadingForm.tsx:83`, `:120`, `:125`; `lib/glucose.ts:17`, `:91`; `Layout.tsx:6`, `:8`; `MealsPage.tsx:98`, `:205`, `:369`, `:373`; `lib/meals.ts:9-12`); the error text "Glucose must be between 20 and 600 mg/dL." matches `lib/glucose.ts:91`; the counts, times, ratings and quotes compared line by line with the notes. |
