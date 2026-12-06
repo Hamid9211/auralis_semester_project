@@ -161,7 +161,7 @@ The VA-02 fault runs, VA-03 and VA-04 ran on 4 to 5 Dec 2026 on a local merge of
 | DF-R3-01 | R3 layout tests | a Test / Result / Unit / Reference range table was not parsed: PyMuPDF returns each cell on its own line | Hamid | Closed | proposed **CA-22**: the parser gap may end with one line break (PR #41, test `c3d3fca` failed, fix `a01d6ed`) |
 | DF-API-01 | CA-13 test design | an upload for a patient id without a patient row returns 409 "duplicate", because the repository maps every `IntegrityError` (here the foreign key) to `DuplicateReportError` | Hamid | Open (no effect while there is one patient, D-12) | proposed **CA-23**: distinguish the UNIQUE violation from other integrity errors in `SqlLabReportRepository.add` |
 
-The proposed CA numbers continue the register after CA-20; they are to be entered in `audit-capa.md` by its owner. CA-10, CA-13 and CA-20 are closed by PRs #37, #38 and #40 (see `rtm-v3.md` §3.3).
+The CA numbers continue the register after CA-20; CA-21 to CA-23 were entered in `audit-capa.md` §5.2 on 6 Dec 2026 (DF-CI-01, DF-R3-01, DF-API-01). CA-10, CA-13 and CA-20 are closed by PRs #37, #38 and #40 (see `rtm-v3.md` §3.3).
 
 ## 7. Conclusion
 
