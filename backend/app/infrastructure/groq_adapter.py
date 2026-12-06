@@ -27,6 +27,11 @@ TEMPERATURE = 0.2
 MAX_TOKENS = 1024
 MAX_RETRIES = 1
 CUT_OFF_MESSAGE = "LLM answer was cut off (token limit)."
+# gpt-oss models reason before answering. Measured on 6 Dec 2026 with 12 calls at 1024
+# tokens: default effort cut off 4 of 6 answers; "low" completed 6 of 6 in about 215
+# tokens (DF-SYS-04). Other models do not get the parameter.
+GPT_OSS_PREFIX = "openai/gpt-oss"
+GPT_OSS_REASONING_EFFORT = "low"
 
 # Markdown the model may still send (DF-SYS-02). Emphasis markers must touch the
 # word they wrap, so "2*3" and snake_case words are left alone.
@@ -87,6 +92,9 @@ class GroqExplanationAdapter(ExplanationGenerator):
 
     def explain(self, values: list[LabValue], report_text: str) -> str:
         """Ask the LLM for an explanation; raise ExplanationError on any API problem."""
+        extra: dict[str, str] = {}
+        if self._model.startswith(GPT_OSS_PREFIX):
+            extra["reasoning_effort"] = GPT_OSS_REASONING_EFFORT
         try:
             completion = self._client.chat.completions.create(
                 model=self._model,
@@ -96,6 +104,7 @@ class GroqExplanationAdapter(ExplanationGenerator):
                 ],
                 temperature=TEMPERATURE,
                 max_tokens=MAX_TOKENS,
+                **extra,
             )
         except groq.APIError as exc:
             raise ExplanationError(
