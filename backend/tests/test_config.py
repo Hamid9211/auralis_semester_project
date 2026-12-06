@@ -1,6 +1,7 @@
 """Settings are read from the environment with safe defaults."""
 
 import dataclasses
+from pathlib import Path
 
 import pytest
 
@@ -8,6 +9,9 @@ from app.core.config import Settings
 
 ENV_VARS = ("DATABASE_URL", "GROQ_API_KEY", "GROQ_MODEL", "LLM_TIMEOUT_SECONDS",
             "MAX_UPLOAD_MB", "CORS_ORIGINS", "MAX_QUEUED_REPORTS")
+# Groq shut down llama-3.1-8b-instant on 16 Aug 2026 and recommends this one (DF-SYS-04).
+SERVED_GROQ_MODEL = "openai/gpt-oss-20b"
+ENV_EXAMPLE = Path(__file__).resolve().parents[2] / ".env.example"
 
 
 @pytest.fixture(name="clean_env")
@@ -50,3 +54,13 @@ def test_empty_api_key_means_llm_disabled(clean_env):
 def test_settings_are_immutable():
     with pytest.raises(dataclasses.FrozenInstanceError):
         Settings().database_url = "changed"  # type: ignore[misc]
+
+
+def test_default_groq_model_is_one_groq_still_serves(clean_env):  # pylint: disable=unused-argument
+    assert Settings.from_env().groq_model == SERVED_GROQ_MODEL
+    assert Settings().groq_model == SERVED_GROQ_MODEL
+
+
+def test_env_example_uses_the_served_groq_model():
+    lines = ENV_EXAMPLE.read_text(encoding="utf-8").splitlines()
+    assert f"GROQ_MODEL={SERVED_GROQ_MODEL}" in lines
