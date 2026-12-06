@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from dotenv import load_dotenv
 
 _DEFAULT_DATABASE_URL = "sqlite:///./auralis.db"
-_DEFAULT_GROQ_MODEL = "llama-3.1-8b-instant"
+_DEFAULT_GROQ_MODEL = "openai/gpt-oss-20b"
 _DEFAULT_LLM_TIMEOUT_SECONDS = 15.0
 _DEFAULT_MAX_UPLOAD_MB = 5
 _DEFAULT_CORS_ORIGINS = "http://localhost:5173"
