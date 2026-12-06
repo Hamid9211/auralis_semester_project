@@ -4,6 +4,7 @@ Only this module knows the Groq SDK. Groq exceptions are translated into
 ExplanationError, so no vendor exception crosses the module boundary.
 """
 
+import re
 from typing import Any
 
 import groq
@@ -16,11 +17,30 @@ SYSTEM_PROMPT = (
     "You explain lab results to a patient with diabetes in plain, friendly language. "
     "For each value say what the test measures and what the result means. Do not "
     "diagnose and do not suggest medicines. Keep it under 150 words and end by "
-    "advising the patient to discuss the results with their doctor."
+    "advising the patient to discuss the results with their doctor. "
+    "Answer in plain text without Markdown: no asterisks, underscores, headings or "
+    "bullet symbols. Separate the values with blank lines."
 )
 TEMPERATURE = 0.2
 MAX_TOKENS = 400
 MAX_RETRIES = 1
+
+# Markdown the model may still send (DF-SYS-02). Emphasis markers must touch the
+# word they wrap, so "2*3" and snake_case words are left alone.
+_BOLD = re.compile(r"(\*\*|__)(?=\S)(.+?)(?<=\S)\1")
+_ITALIC = re.compile(r"(?<![\w*])([*_])(?=\S)(.+?)(?<=\S)\1(?![\w*])")
+_LEFTOVER_BOLD = re.compile(r"\*\*|__")
+_LINE_PREFIX = re.compile(r"^[ \t]*(?:#{1,6}(?=\s|$)|[-*](?=\s))[ \t]*")
+
+
+def to_plain_text(text: str) -> str:
+    """Remove Markdown emphasis, headings and bullets; keep words, numbers and blank lines."""
+    lines = []
+    for line in text.split("\n"):
+        line = _LINE_PREFIX.sub("", line)
+        line = _LEFTOVER_BOLD.sub("", _BOLD.sub(r"\2", line))
+        lines.append(_ITALIC.sub(r"\2", line))
+    return "\n".join(lines)
 
 
 def build_user_prompt(values: list[LabValue]) -> str:
@@ -80,7 +100,7 @@ class GroqExplanationAdapter(ExplanationGenerator):
             ) from exc
 
         choices = getattr(completion, "choices", None) or []
-        content = (choices[0].message.content or "").strip() if choices else ""
+        content = to_plain_text(choices[0].message.content or "").strip() if choices else ""
         if not content:
             raise ExplanationError("LLM returned an empty explanation.")
         return content
