@@ -22,8 +22,11 @@ SYSTEM_PROMPT = (
     "bullet symbols. Separate the values with blank lines."
 )
 TEMPERATURE = 0.2
-MAX_TOKENS = 400
+# Reasoning models (e.g. openai/gpt-oss-*) spend hidden reasoning tokens from this
+# same budget, so 400 cut answers off mid-sentence (DF-SYS-03).
+MAX_TOKENS = 1024
 MAX_RETRIES = 1
+CUT_OFF_MESSAGE = "LLM answer was cut off (token limit)."
 
 # Markdown the model may still send (DF-SYS-02). Emphasis markers must touch the
 # word they wrap, so "2*3" and snake_case words are left alone.
@@ -100,6 +103,8 @@ class GroqExplanationAdapter(ExplanationGenerator):
             ) from exc
 
         choices = getattr(completion, "choices", None) or []
+        if choices and getattr(choices[0], "finish_reason", None) == "length":
+            raise ExplanationError(CUT_OFF_MESSAGE)
         content = to_plain_text(choices[0].message.content or "").strip() if choices else ""
         if not content:
             raise ExplanationError("LLM returned an empty explanation.")
