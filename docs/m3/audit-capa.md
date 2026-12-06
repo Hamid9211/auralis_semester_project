@@ -155,6 +155,7 @@ Sources: SE431 M2 report, Table XXIV (CA-01 to CA-19); `static-analysis-sa8.md` 
 |---|---|---|---|---|---|
 | DF-VA07-1 to DF-VA07-9 | VA-07 (`fresh-install-va07.md` §5) | README setup defects (2 major, 7 minor) | Abubakar | Closed | `7a673f2`, PR #29 (merge `26de004`); Run 2: about 11 minutes, no problems. Follow-up for Hamid's final README: remove the `git checkout dev` line once M3 is merged into `main` |
 | DF-SYS-01 | System testing, 4 Dec | `GET /meals/daily-totals` grouped meals by UTC day, so in Pakistan (UTC+5) a meal eaten between local midnight and 05:00 was counted on the previous day, and "today" was the UTC date | Uzair | **Closed** | `ead7c1a` → `9bf6a9c` (backend, `tz_offset_minutes`), `81c12bb` → `fe1d203` (frontend); PR #32, merge `8049d73`. Verified by the new tests (`test_meal_local_day.py`: 11 tests failed at `ead7c1a`, all 346 pass at `9bf6a9c`; 2 frontend tests failed at `81c12bb` and pass at `fe1d203`) and by a retaken screenshot of the Meals page (held by Uzair, not in the repository). Verified by: Abubakar (pending) |
+| DF-SYS-02 | System testing, 6 Dec | With a real Groq key the Lab reports page showed the LLM explanation with literal Markdown markers (`**HbA1c 6.8 %** – ...`): the adapter returned the model text unchanged and the prompt did not ask for plain text (severity low) | Hamid | **Closed** | Corrective action: `SYSTEM_PROMPT` asks for plain text without Markdown, and `to_plain_text` in `groq_adapter.py` strips emphasis, headings and bullets (test `5311d57` failed first, fix `1adbdfe`, branch `fix/df-sys-02-llm-markdown`). Verified by the 19 tests in `test_llm_plain_text.py` (382 pass, 100% coverage) and by the retaken screenshot `FR-RA-03_llm_explanation_card_after_fix` (held by Hamid, not in the repository). Verified by: reviewer of the PR (pending) |
 | DF-VA06-n | VA-06 | Not yet known: the walkthrough is not recorded (AU-07) | Uzair | Open | – |
 
 ### 5.3 Audit findings
@@ -167,7 +168,7 @@ AU-01 to AU-07 as in §4. Open: AU-01, AU-03, AU-04, AU-05, AU-06, AU-07. Closed
 |---|---|---|
 | CA-01 to CA-20 | 19 (CA-01–04, 06–20) | 1: CA-05 (re-measure on `m3-final`) |
 | DF-VA07-1 to -9 | 9 | 0 |
-| DF-SYS-01 | 1 | 0 |
+| DF-SYS-01, DF-SYS-02 | 2 | 0 |
 | DF-VA06-n | – | pending VA-06 |
 | AU-01 to AU-07 | 1 | 6 |
 
