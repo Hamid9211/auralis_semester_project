@@ -138,7 +138,7 @@ Result: all gates are present; `ci.yml` is unchanged from `97f2a9f` to FINAL (`g
 | AU-04 | Observation (schedule, R7) | No M3 commits or PRs by Hamid at `97f2a9f`; A4, B1, B2, B4, RF-3 and his records are not merged one day before G2 (Sat 5 Dec) | `git shortlog -sn --no-merges m2-baseline..origin/dev`: Abubakar 42, Uzair 17; C2 table | Major (several CAPA items and risks depend on it) | Muhammad Hamid Quyyum | Merge the open work before G2 or record what is deferred | 6 Dec data: Hamid's PRs #36–#42 were opened on 4 Dec 20:10 UTC and merged 21:15–21:35 UTC (5 Dec 02:35 PKT at the latest), and #43 (records) on 5 Dec 01:08 UTC, before G2 (5 Dec night). Nothing was deferred. DF-SYS-02 to 04 were fixed after the freeze (PR #47, 6 Dec). Proposed: closed; to be verified by the auditor (Uzair) in the PR review |
 | AU-05 | Observation (Guidelines §9) | "Modifications made" is empty in all M3 AI-log entries | `docs/ai-usage-log.md`, M3-1 to M3-16 | Minor | each member for their own entries | Fill in before the `m3-final` tag | 6 Dec: Hamid's M3-17 to M3-28 filled (PR #45); the other empty fields drafted from repository evidence (commits, PR reviews, recorded decisions) on the final-docs branch, each marked "confirmed by <member>", and each member confirms or corrects their own entries in the PR review. Open until confirmed |
 | AU-06 | Observation (SQAP §4.4 recommendation) | The `frontend` and `gitleaks` jobs are not required status checks (confirmed 6 Dec), and the rulesets allow squash and rebase although the team uses merge commits only | 6 Dec, without a token: `GET /rules/branches/dev` → required status checks `backend` only; `allowed_merge_methods` merge, squash, rebase; `/rulesets` shows "for dev" and "for main" active, last updated 22 Nov 2026. 4 Dec: request refused (403, rate limit) | Minor | Muhammad Hamid Quyyum (rulesets) | Add `frontend` and `gitleaks (V-09)` as required checks and restrict merge methods to "merge" (also `rtm-v3.md` §3.2) | Open: the settings are not changed; to be verified by the auditor (Uzair) in the PR review |
-| AU-07 | Observation (VA-06 record) | The VA-06 usability walkthrough is not recorded yet, so NFR-05 has no validation record and DF-VA06-n is unknown | C5 | Minor | Ahmad Uzair Shah | Write `docs/m3/usability-va06.md` from the walkthrough notes | **Closed** 6 Dec 2026: `usability-va06.md` written from Uzair's notes; NFR-05 V for glucose logging, meal count 6 recorded as a deviation; DF-VA06-1 to 3 raised |
+| AU-07 | Observation (VA-06 record) | The VA-06 usability walkthrough is not recorded yet, so NFR-05 has no validation record and DF-VA06-n is unknown | C5 | Minor | Ahmad Uzair Shah | Write `docs/m3/usability-va06.md` from the walkthrough notes | **Closed** 6 Dec 2026: `usability-va06.md` written from Uzair's notes; DF-VA06-1 to 3 raised. Corrected later on 6 Dec: NFR-05 is P (partly met: reading met, meal 6 interactions not met), DF-VA06-4 raised |
 
 No PR was merged without a non-author approval in M3.
 
@@ -186,6 +186,7 @@ Sources: SE431 M2 report, Table XXIV (CA-01 to CA-19); `static-analysis-sa8.md` 
 | DF-VA06-1 | VA-06 (6 Dec) | The meal type was left on its default (Breakfast) for a lunch (T2) (severity low) | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 | `usability-va06.md` §4. Proposed: default the meal type from the time of day, and/or show the meal type next to Save |
 | DF-VA06-2 | VA-06 (6 Dec) | Brown rice was chosen instead of white rice from the suggestions (T2) (severity low) | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 | `usability-va06.md` §4. Proposed: show the full food name more prominently in the suggestion list and the item list |
 | DF-VA06-3 | VA-06 (6 Dec) | The + button steps the portion by 0.5; the participant expected 1 → 2 and named it the most confusing part (T2, final question) (severity low) | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 | `usability-va06.md` §4. Proposed: label the stepper "portions (½ steps)" or show "1½ portions" |
+| DF-VA06-4 | VA-06 (6 Dec) | Logging a meal took 6 interactions, above the NFR-05 target of 4 (T2) (severity medium) | Ahmad Uzair Shah (Meals page) | Open, after M3 | `usability-va06.md` §4–5. Shorten the meal flow and re-run the task; NFR-05 stays P in `rtm-v3.md` until then |
 
 ### 5.3 Audit findings
 
@@ -199,7 +200,7 @@ AU-01 to AU-07 as in §4. Closed: AU-07. Open: AU-01, AU-03, AU-05, AU-06. AU-02
 | CA-21 to CA-23 (DF-CI-01, DF-R3-01, DF-API-01) | 2 (CA-21, CA-22) | 1: CA-23 (DF-API-01; no effect with one patient, D-12) |
 | DF-VA07-1 to -9 | 9 | 0 |
 | DF-SYS-01 to DF-SYS-04 | 4 | 0 |
-| DF-VA06-1 to -3 | 0 | 3 (proposed improvements for after M3) |
+| DF-VA06-1 to -4 | 0 | 4 (usability improvements after M3; NFR-05 at P) |
 | AU-01 to AU-07 | 1 (AU-07) | 6 (AU-01, AU-02 recurrence, AU-03, AU-04 proposed closed, AU-05, AU-06) |
 
 ## 6. Conclusion
