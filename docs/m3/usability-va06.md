@@ -10,13 +10,13 @@ This record contains only what the observer's notes say. Where the notes paraphr
 
 | Item | Value |
 |---|---|
-| Date and time | 6 Dec 2026, started about 03:00 PKT |
+| Date | 6 Dec 2026 |
 | Observer | Ahmad Uzair Shah |
 | Participant | P1: Ahmad Mustafa Shah, Accounting & Finance; the observer's brother; 18 or older; not a team member; had never seen or used Auralis |
 | Consent | P1 agreed to his name, programme and words being recorded in the university report |
 | Setup | Chrome, latest `dev`, on the observer's laptop; started on the Glucose page |
 | Timing | The observer's estimates without a stopwatch, recorded as "about …" |
-| Screenshots | Not taken |
+| Screenshots | T1 at 05:00 and T2 at 05:12 PKT, taken during the session; the T3 screen was recreated at 06:14 after the session (files `VA06_T1_..._0500.jpg`, `VA06_T2_..._0512.jpg`, `VA06_T3_..._recreated_0614.jpg`) |
 
 Counting rule: typing into a field = 1; choosing a dropdown option = 1 (opening and picking together); each click on a button, tab, suggestion or +/− = 1; a click into an already-focused field = 0; wrong clicks count.
 
@@ -37,7 +37,7 @@ Interactions: **3** (5 physical actions). "Reading saved." appeared [`ReadingFor
 
 NFR-05: **pass** (3 interactions; target 4 or fewer).
 
-### T2: log a meal (information only)
+### T2: log a meal (NFR-05, meal)
 
 Task read out: "Go to the meals section. Log a lunch of white rice, one and a half portions, and save it." Time allowed: 4 min.
 
@@ -50,7 +50,7 @@ Task read out: "Go to the meals section. Log a lunch of white rice, one and a ha
 | 5 | Clicked + once; the portion showed 1.5 [step 0.5, range 0.5 to 3, default 1: `lib/meals.ts:9-12`] | 1 |
 | 6 | Clicked Save [button "Save meal", `MealsPage.tsx:369`] | 1 |
 
-Interactions: **6**. The walkthrough plan set no target for this task and recorded the count for information. Note that the SQAP wording of NFR-05 ("log a reading or meal in ≤ 4 interactions", `sqap.md` §1) includes meals, and 6 is above 4 (see §5). "Meal saved." appeared [`MealsPage.tsx:373`]. The meal type was not changed and stayed on the default, Breakfast [`MealsPage.tsx:205`], instead of Lunch. He chose Brown rice instead of white rice. Time: about 120 seconds. Ease: 4/5.
+Interactions: **6**. The walkthrough plan recorded this count for information, but the SQAP wording of NFR-05 ("log a reading or meal in ≤ 4 interactions", `sqap.md` §1) includes meals, and 6 is above 4: NFR-05 **not met** for meals (DF-VA06-4, see §5). "Meal saved." appeared [`MealsPage.tsx:373`]. The meal type was not changed and stayed on the default, Breakfast [`MealsPage.tsx:205`], instead of Lunch. He chose Brown rice instead of white rice. Time: about 120 seconds. Ease: 4/5.
 
 Said: he expected + to go from 1 to 2, not to 1.5, and was confused about the "one and a half portion" step.
 
@@ -91,12 +91,16 @@ Time: about 60 seconds. Ease: 5/5. Field-level error under the field: **confirme
 | DF-VA06-1 | Low | The meal type was left on its default (Breakfast) for a lunch | T2: meal type not changed, stayed on Breakfast | Default the meal type from the time of day, and/or show the meal type next to Save | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 |
 | DF-VA06-2 | Low | Brown rice was chosen instead of white rice from the suggestions | T2: clicked "Brown rice, cooked" for "white rice" | Show the full food name more prominently in the suggestion list and the item list | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 |
 | DF-VA06-3 | Low | The + button steps the portion by 0.5; the participant expected 1 → 2 and named it the most confusing part | T2 remark; final question | Label the stepper "portions (½ steps)" or show "1½ portions" | Ahmad Uzair Shah (Meals page) | Open, proposed for after M3 |
+| DF-VA06-4 | Medium | Logging a meal took 6 interactions, above the NFR-05 target of 4 | T2: Meals tab, Search food, typing, picking a suggestion, + and Save | Shorten the meal flow and re-run the task | Ahmad Uzair Shah (Meals page) | Open, after M3 |
 
 ## 5. Result
 
-NFR-05 (glucose logging in 4 or fewer interactions, with field-level errors) is **validated**: T1 took 3 interactions, and T3 showed the error under the field, where the participant read and understood it. The automated tests in `GlucosePage.test.tsx` cover the same behaviour.
+NFR-05 is **partly met**: reading met, meal not met.
 
-Recorded deviation: the SQAP objective for NFR-05 says "a reading **or meal**" in ≤ 4 interactions. The meal task (T2) took 6: Meals tab, Search food, typing, picking a suggestion, + and Save. The team decided on 6 Dec 2026 to validate NFR-05 for glucose logging and to record the meal count here as a deviation instead of hiding it. The status V in `rtm-v3.md` refers to that glucose scope.
+- Reading: met. T1 took 3 interactions (target 4 or fewer), and T3 showed the error under the field, where the participant read and understood it. The automated tests in `GlucosePage.test.tsx` cover the same behaviour.
+- Meal: not met. The SQAP objective for NFR-05 says "a reading **or meal**" in ≤ 4 interactions (`sqap.md` §1). The meal task (T2) took 6: Meals tab, Search food, typing, picking a suggestion, + and Save. Recorded as DF-VA06-4.
+
+The status in `rtm-v3.md` is therefore P (partly verified) until the meal flow is shortened and the task is re-run. An earlier version of this record called NFR-05 validated for glucose logging only, with the meal count as a deviation; the team corrected this to P because the SQAP objective includes meals.
 
 Limits:
 - **One participant.** The result shows that the flow can be completed as specified. It does not measure how often it is.

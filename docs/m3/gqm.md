@@ -46,7 +46,7 @@ Checked against the PDF: every ID CA-01 to CA-19 appears once, with the source g
 | Status | At M2 (register) | At M3 (to date) | final |
 |---|---|---|---|
 | Closed | 14 | to be updated by the audit (Ahmad Uzair Shah) | 19 of CA-01 to CA-20 (CA-10 PR #37, CA-13 PR #38, CA-20 PR #40); M3 defects closed: CA-21 (DF-CI-01), CA-22 (DF-R3-01), DF-SYS-01 to DF-SYS-04, DF-VA07-1 to 9 (`audit-capa.md`) |
-| Open | 5 (CA-05, CA-07, CA-08, CA-10, CA-13) | to be updated by the audit | 1 of CA-01 to CA-20 (CA-05, re-measured in M3.3); M3: CA-23 (DF-API-01, no effect with one patient) and the usability improvements DF-VA06-1 to 3 (proposed for after M3) |
+| Open | 5 (CA-05, CA-07, CA-08, CA-10, CA-13) | to be updated by the audit | 1 of CA-01 to CA-20 (CA-05, re-measured in M3.3); M3: CA-23 (DF-API-01, no effect with one patient) and the usability findings DF-VA06-1 to 4 (open, for after M3; DF-VA06-4 keeps NFR-05 at P) |
 
 The open items are planned M3 work: CA-07 (B3), CA-08 (RF-1), CA-10 (B1), CA-13 (B2); CA-05 is measured by Q3.
 
@@ -55,12 +55,12 @@ The open items are planned M3 work: CA-07 (B3), CA-08 (RF-1), CA-10 (B1), CA-13 
 | Source | Defects | Count |
 |---|---|---|
 | System testing of the running app | DF-SYS-01 (4 Dec), DF-SYS-02, DF-SYS-03, DF-SYS-04 (6 Dec, real Groq key) | 4 |
-| Usability walkthrough VA-06 | DF-VA06-1, DF-VA06-2, DF-VA06-3 | 3 |
+| Usability walkthrough VA-06 | DF-VA06-1, DF-VA06-2, DF-VA06-3, DF-VA06-4 | 4 |
 | Fresh install VA-07 | DF-VA07-1 to 9 | 9 |
 | CI on a clean environment | DF-CI-01 | 1 |
 | New test fixtures (risk R3) | DF-R3-01 | 1 |
 | Test design for a CAPA item (CA-13) | DF-API-01 | 1 |
-| **Total** | | **19** |
+| **Total** | | **20** |
 
 ### M1.3 Fault-seeding detection rate (`fault-seeding.md`)
 
@@ -73,7 +73,7 @@ The open items are planned M3 work: CA-07 (B3), CA-08 (RF-1), CA-10 (B1), CA-13 
 
 Reviews of the code, not tests, found most recorded defects: the one Fagan inspection found 8 of 19 (42%), more than any other source, and static analysis another 5 (26%). Together, 68% of corrective actions came from static techniques applied before code reached a baseline. Process sources (SCM, report review) found 4, all about gates and history, not product behaviour. The test suite was strong but not complete: it killed 5 of 6 seeded faults; the survivor showed a missing tie case that the basis-path analysis had also flagged, and one added test closed it. Containment depends on the static checks continuing in M3; INS-02 is waived (SQAP 6.3), so M3 relies on Pylint, ESLint, reviews and the seeding result.
 
-**final:** the inspection's two deferred items (CA-10, CA-13) and SA-8's F-09 (CA-20) were closed by test-first fixes in M3, leaving 1 of 20 CAPA items open (CA-05, a process measure). In M3 the dynamic, user-facing techniques found most new defects: system testing found 4 (DF-SYS-01 to 04), the VA-07 install 9 and the VA-06 walkthrough 3, against 2 found by CI and new fixtures and 1 by test design (DF-API-01). Three of the four system-test defects (DF-SYS-02 to 04) appeared only with a real LLM key, which no automated test used, so running the real system before release was what contained them.
+**final:** the inspection's two deferred items (CA-10, CA-13) and SA-8's F-09 (CA-20) were closed by test-first fixes in M3, leaving 1 of 20 CAPA items open (CA-05, a process measure). In M3 the dynamic, user-facing techniques found most new defects: system testing found 4 (DF-SYS-01 to 04), the VA-07 install 9 and the VA-06 walkthrough 4 (17 of the 20), against 2 found by CI and new fixtures and 1 by test design (DF-API-01). Three of the four system-test defects (DF-SYS-02 to 04) appeared only with a real LLM key, which no automated test used, so running the real system before release was what contained them.
 
 ## Q2. Is the code staying maintainable?
 

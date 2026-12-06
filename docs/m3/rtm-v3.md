@@ -37,12 +37,14 @@ Status: **V** = implemented and verified by passing tests or a validation record
 | NFR-02 | Time limits (food search < 300 ms; 5 MB report < 30 s) | async workers; indexed search | `test_food_search_performance.py`; VA-04 (3 runs) | §2, §5 | V |
 | NFR-03 | Fault tolerance | template fallback; worker boundary; restart recovery (CA-06); fallback failure (CA-14) | TC-RA-31, 32; VA-02 (3 fault runs: invalid key, 1 s timeout, unreachable; real-key runs of 6 Dec: every missing or cut-off LLM answer ended in the template); DF-SYS-03 tests (`test_llm_cut_off.py`, incl. `test_cut_off_llm_answer_ends_done_with_the_template`) | §2, §5 | V |
 | NFR-04 | No duplicate or lost status | one lock; UNIQUE constraint; bounded queue (CA-10) | TC-RA-33; VA-03 (3 runs); CA-10 tests | §2, §5 | V |
-| NFR-05 | Quick logging; errors next to the field | per-field 422 errors; `useFieldErrors`; autofocus forms | `GlucosePage.test.tsx`, `MealsPage.test.tsx`, `FormFields.test.tsx`; VA-06 walkthrough | `usability-va06.md` (T1: 3 interactions; T3: error under the field, understood); `GlucosePage.test.tsx`. V covers glucose logging; the meal task took 6 interactions, recorded as a deviation (`usability-va06.md` §5) | V |
+| NFR-05 | Quick logging; errors next to the field | per-field 422 errors; `useFieldErrors`; autofocus forms | `GlucosePage.test.tsx`, `MealsPage.test.tsx`, `FormFields.test.tsx`; VA-06 walkthrough | VA-06: glucose reading in 3 interactions (T1); error shown under the field and understood (T3); meal logging took 6 interactions (T2), above the target of 4: DF-VA06-4. P until the meal flow is shortened and re-validated (`usability-va06.md` §5); `GlucosePage.test.tsx` | P |
 | NFR-06 | Input validation; no secrets | Pydantic schemas; upload checks (client and server); no file name in the log (CA-12); `.env` git-ignored; gitleaks | TC-RA-05 to 14; `test_queued_log_has_the_report_id_but_not_the_file_name`; gitleaks job (V-09) | §2; CI | V |
 | NFR-07 | Coverage ≥ 60%, Pylint ≥ 8 | CI gates | backend 100% statements (1342) and branches (140), 392 tests; `pylint app` 10.00/10, tests 10.00/10; frontend 95.36% statements, 230 tests (FINAL) | §4 | V |
 | NFR-08 | Set up from the README in < 15 min | README; `.env.example` | VA-07 Run 2: about 11 minutes, no problems (tester Zain Jamshed) | `fresh-install-va07.md` | V |
 
-Status counts: **27 V, 0 P, 0 N** of 27 (19 FR, 8 NFR). NFR-05 moved from P to V on 6 Dec 2026 with the VA-06 record (`usability-va06.md`); its V covers glucose logging, and the meal task's 6 interactions are recorded there as a deviation from the SQAP wording. Compared with RTM v2 (M2): FR-TA-05 and NFR-02 moved from N to V, NFR-05, NFR-06 and NFR-08 from P to V.
+Status counts: **26 V, 1 P, 0 N** of 27 (19 FR, 8 NFR). Since RTM v2 (M2): FR-TA-05 and NFR-02 moved from N to V; NFR-06 and NFR-08 from P to V; NFR-05 stays P (VA-06: the meal task took 6 interactions against the target of 4, DF-VA06-4).
+
+Correction: the RTM released with the first `m3-submission` tag (`32ae9a3`) marked NFR-05 as V for glucose logging only, which did not match the SQAP wording "a reading or meal" (`sqap.md` §1); corrected here.
 
 ## 3. SCM record
 

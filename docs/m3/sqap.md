@@ -202,7 +202,7 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 
 | Activity | Scope | Outcome | Record |
 |---|---|---|---|
-| Requirements traceability | every FR and NFR of M1 | RTM v3: 27 V, 0 P, 0 N of 27 (NFR-05 V since the VA-06 record of 6 Dec 2026) | `docs/m3/rtm-v3.md` |
+| Requirements traceability | every FR and NFR of M1 | RTM v3: 26 V, 1 P, 0 N of 27 (NFR-05 P: the VA-06 meal task took 6 interactions, DF-VA06-4) | `docs/m3/rtm-v3.md` |
 | Fagan inspection INS-01 (M2) | `services/report_service.py` | defects D-01 to D-11 → CA-10 to CA-17; all closed (CA-10 and CA-13 in M3, PRs #37 and #38) | SE431 M2 §II; `audit-capa.md` §5.1 |
 | INS-02 (planned for M3) | trend detectors | **waived** (§6.3); the same code was covered by basis-path testing and fault seeding (VA-05) | `basis-paths-trends.md`, `fault-seeding.md` |
 | Static analysis SA-1 to SA-6 (M2) | `app/` and `tests/` | E1136 false positives (CA-01) and test-code findings (CA-02 to CA-04) fixed; 10.00/10 on both | SE431 M2 §III, Table runs |
@@ -220,7 +220,7 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 | VA-03 (100 concurrent uploads) | 3 of 3 runs pass | `test-execution.md` §5 |
 | VA-04 (≈ 5 MiB report < 30 s, NFR-02) | 3 of 3 runs below 0.25 s (template explanation) | `test-execution.md` §5 |
 | VA-05 basis paths and fault seeding | see the record | `basis-paths-trends.md`, `fault-seeding.md` |
-| VA-06 usability walkthrough (NFR-05) | 6 Dec 2026, one non-team participant: glucose reading in 3 interactions, field-level error shown and understood; the meal task took 6 interactions, above the §1 objective "reading or meal in ≤ 4", recorded as a deviation (NFR-05 V for glucose logging); DF-VA06-1 to 3 raised | done (`usability-va06.md`, observer Ahmad Uzair Shah) |
+| VA-06 usability walkthrough (NFR-05) | 6 Dec 2026, one non-team participant. Result for the NFR-05 objective: reading 3 interactions; field error understood; meal 6 interactions: partly met (DF-VA06-4). DF-VA06-1 to 4 raised | done (`usability-va06.md`, observer Ahmad Uzair Shah) |
 | VA-07 fresh install (NFR-08) | Run 2 completed without problems | `fresh-install-va07.md` |
 
 #### 5.1.4 Evaluate product life cycle support
@@ -282,6 +282,7 @@ NFR-07 thresholds are enforced in CI: `pylint app --fail-under=8.0`, `pylint --r
 | W-02 (VA-07 tester) | VA-07 by a tester from the paired team on the tester's own machine | Run on Muhammad Abubakar's laptop, before the final README | Setup problems had to be found in time to fix them before submission | `fresh-install-va07.md` §1 |
 | D-01 to D-12 | M1 design | Deviations from the SE423 M1 design | Each justified; D-08 removed (RF-4), D-12 done (CA-13) | `design-integrity.md` |
 | Synthetic layouts (R3) | "three more real layouts" (§4.2) | Three synthetic PDFs | No anonymised real reports were available; the layouts are typical (table, inline, two-column) | `backend/tests/fixtures/make_layout_samples.py`; PR #41 |
+| NFR-05 scope | reading or meal in ≤ 4 interactions | meal task took 6; recorded as P with DF-VA06-4, not hidden | The reading part is met (3 interactions; field error understood); the meal flow needs to be shortened and re-validated after M3 | `usability-va06.md` §5; `rtm-v3.md` §2 |
 
 ### 6.4 Task repetition
 
@@ -308,7 +309,7 @@ Decisions and defects are recorded in the repository: PR descriptions and review
 3. **Verify.** A member other than the owner verifies closure (§4.1); the checks of §6.4 are repeated.
 4. **Prevent.** Where a cause can recur, a preventive action is added, e.g. the ruleset change after CA-09/CA-19, `.mailmap` for CA-05, the dependency pin after the CI incident of 4 Dec 2026.
 
-Status on FINAL: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a process measure). M3 defects: DF-SYS-01 to DF-SYS-04, DF-VA07-1 to 9, DF-CI-01 (CA-21) and DF-R3-01 (CA-22) are closed. DF-API-01 (CA-23) is open: it has no effect while there is one patient (D-12), and the fix (telling the UNIQUE violation apart from other integrity errors) is planned for when patients are added. DF-VA06-1 to 3 are open as proposed usability improvements for after M3 (`usability-va06.md`). Details in `test-execution.md` §6. The register itself is `audit-capa.md` (owner: Ahmad Uzair Shah).
+Status on FINAL: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a process measure). M3 defects: DF-SYS-01 to DF-SYS-04, DF-VA07-1 to 9, DF-CI-01 (CA-21) and DF-R3-01 (CA-22) are closed. DF-API-01 (CA-23) is open: it has no effect while there is one patient (D-12), and the fix (telling the UNIQUE violation apart from other integrity errors) is planned for when patients are added. DF-VA06-1 to 4 are open as usability improvements for after M3 (`usability-va06.md`); because of DF-VA06-4, NFR-05 is P. Details in `test-execution.md` §6. The register itself is `audit-capa.md` (owner: Ahmad Uzair Shah).
 
 ## 7. SQA records
 
