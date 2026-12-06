@@ -414,3 +414,14 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | AI-generated material adopted | `docs/m3/usability-va06.md`; the VA-06 rows in `audit-capa.md` (AU-07 closed, DF-VA06-1 to 3), `test-execution.md`, `rtm-v3.md` (NFR-05 V, 27 V) and `sqap.md` §5–7 (commit `6bea940`, branch `docs/m3-final-docs`). |
 | Modifications made | The content comes only from Uzair's walkthrough notes. One recorded decision changed the result: NFR-05 is V for glucose logging, with the meal task's 6 interactions stated as a deviation from the SQAP wording (`usability-va06.md` §5, commit `6bea940`; team decision of 6 Dec 2026). (drafted from the repository record on 6 Dec 2026; confirmed by Ahmad Uzair Shah) |
 | Verification performed | Every UI label checked in the code on FINAL and cited with file:line (`ReadingForm.tsx:83`, `:120`, `:125`; `lib/glucose.ts:17`, `:91`; `Layout.tsx:6`, `:8`; `MealsPage.tsx:98`, `:205`, `:369`, `:373`; `lib/meals.ts:9-12`); the error text "Glucose must be between 20 and 600 mg/dL." matches `lib/glucose.ts:91`; the counts, times, ratings and quotes compared line by line with the notes. |
+
+### Entry M3-31: NFR-05 correction to partly verified (responsible: Muhammad Abubakar)
+
+| Field | Entry |
+|---|---|
+| Tool used | Claude (Anthropic), via Claude Code, model Claude Opus 5.5 (`claude-opus-5-5`) |
+| Purpose | Correct NFR-05 from V to P in all M3 documents, add DF-VA06-4 and align the VA-06 screenshot times, because the VA-06 meal task took 6 interactions against the target of 4. |
+| Prompt / activity summary | Asked to find every NFR-05 and RTM-count statement in `docs/` and make them consistent with the VA-06 record; to use only data already in the repository documents and in the developer's instructions; and not to edit existing AI-log entries. |
+| AI-generated material adopted | Commit `9416ade`: `docs/m3/rtm-v3.md` (NFR-05 P, counts 26 V, 1 P, 0 N, correction note on `32ae9a3`), `docs/m3/usability-va06.md` (§5 partly met, DF-VA06-4, screenshot times), `docs/m3/sqap.md` (§5.1.2, §5.1.3 VA-06 result, §6.3 NFR-05 scope row, §6.7), `docs/m3/test-execution.md` (VA-06 row, DF-VA06-4, §7). Commit `c33a6bb`: `docs/m3/audit-capa.md` (AU-07 note, DF-VA06-4, §5.4 summary), `docs/m3/gqm.md` (M1.2, M1.1b VA-06 count 4 and total 20, interpretation). |
+| Modifications made | To be confirmed by Muhammad Abubakar after review. |
+| Verification performed | `git grep` shows no remaining "27 V" or NFR-05 = V outside historical log entries (the remaining mentions are the correction notes); RTM counts recomputed from its rows (27 rows: 26 V, 1 P, 0 N; 19 FR, 8 NFR); GQM M1.1b total recomputed from its rows (4 + 4 + 9 + 1 + 1 + 1 = 20); `git diff --stat dev...HEAD` touches `docs/` only. |
