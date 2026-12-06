@@ -2,7 +2,7 @@
 
 Owner: Muhammad Hamid Quyyum. Reviewer: Muhammad Abubakar (SQAP §4.1).
 
-**Build under test:** `dev` at `1f96903` (5 Dec 2026, after PRs #36 to #42; feature freeze G2). The release merge into `main` is tagged `m3-final`; the results are re-run on the tag (SQAP §6.4).
+**Build under test:** FINAL (`9515162`), to be tagged m3-submission: `dev` after PR #47 (6 Dec 2026). History: the freeze run on `1f96903` (5 Dec, G2; tagged `m3-final` on the release merge `8842625`) gave 363 backend and 230 frontend tests passing; DF-SYS-02 to DF-SYS-04 were then found in system testing and fixed (PR #47), and everything below was re-measured on FINAL.
 **Environment:** Windows 11 Pro, Python 3.13.2 (`backend/.venv`), Node v23.10.0, npm 10.9.2. CI repeats the backend job on `ubuntu-latest` with Python 3.12.
 **Commands:** `pytest --cov=app --cov-branch --junitxml=…` in `backend/`; `npm run coverage` and `npx vitest run --reporter=junit` in `frontend/`. The tables in §2 and §3 are generated from the two JUnit XML files of that run, not typed by hand: a row passes only if every listed test ran and passed, including every parametrised case.
 
@@ -10,12 +10,12 @@ Owner: Muhammad Hamid Quyyum. Reviewer: Muhammad Abubakar (SQAP §4.1).
 
 | Suite | Tests | Passed | Failed | Skipped | Coverage |
 |---|---|---|---|---|---|
-| Backend (pytest) | 363 | 363 | 0 | 0 | 100% statements (1322 of 1322), 100% branches (134 of 134) |
+| Backend (pytest) | 392 | 392 | 0 | 0 | 100% statements (1342 of 1342), 100% branches (140 of 140) |
 | Frontend (Vitest) | 230 | 230 | 0 | 0 | 95.36% statements (658/690), 90.44% branches (388/429), 93.57% functions (233/249), 96.12% lines (596/620) |
 
-Static analysis on the same build: `pylint app` 10.00/10, `pylint --recursive=y tests --rcfile=tests/.pylintrc` 10.00/10, `npm run lint` no findings, `npm run build` passes. `radon cc -a app`: average A (1.96).
+Static analysis on the same build: `pylint app` 10.00/10, `pylint --recursive=y tests --rcfile=tests/.pylintrc` 10.00/10, `npm run lint` no findings, `npm run build` passes. `radon cc -a app`: average A (1.98) over 246 blocks.
 
-Designed test cases (§2): 49 rows, 49 Pass, 0 Fail, 0 not automated.
+Designed test cases (§2): 52 rows (49 designed and corrective-action rows, plus 3 DF-SYS regression rows), 52 Pass, 0 Fail, 0 not automated.
 
 ## 2. Designed test cases → automated tests (backend)
 
@@ -73,6 +73,9 @@ Test cases TC-GL, TC-TA, TC-ML, TC-RA and TC-WB come from the SE431 M2 test desi
 | CA-10 | NFR-04, R13 | `test_report_queue_limit.py::test_upload_into_a_full_queue_raises_queue_full`<br>`test_report_queue_limit.py::test_refused_upload_stores_no_report`<br>`test_report_queue_limit.py::test_refused_reupload_keeps_the_failed_report`<br>`test_report_queue_limit.py::test_queue_full_error_is_an_auralis_error_mapped_to_503`<br>`test_report_queue_limit.py::test_full_queue_returns_503_and_stores_nothing`<br>`test_report_queue_limit.py::test_normal_upload_is_accepted_with_a_bounded_queue` | 6 | Pass |
 | CA-13 | FR-RA-05, R14 | `test_report_upload.py::test_report_of_another_patient_is_not_found`<br>`test_report_upload.py::test_not_found_message_does_not_reveal_that_the_report_exists`<br>`test_reports_api.py::test_report_of_another_patient_returns_404`<br>`test_reports_api.py::test_list_shows_only_the_callers_reports` | 4 | Pass |
 | R3 layouts (3 synthetic PDFs) | FR-RA-03, R3 | `test_lab_layouts.py::test_layout_gives_every_value_and_flag`<br>`test_lab_layouts.py::test_table_layout_does_not_read_the_reference_range_as_the_result` | 4 | Pass |
+| DF-SYS-02 (regression) | FR-RA-04 | `test_llm_plain_text.py::test_bold_value_from_the_system_test_becomes_plain_text`<br>`test_llm_plain_text.py::test_bold_and_italic_markers_are_removed`<br>`test_llm_plain_text.py::test_heading_markers_are_removed`<br>`test_llm_plain_text.py::test_bullet_markers_are_removed`<br>`test_llm_plain_text.py::test_plain_text_is_unchanged`<br>`test_llm_plain_text.py::test_explain_returns_the_explanation_without_markdown`<br>`test_llm_plain_text.py::test_system_prompt_asks_for_plain_text_without_markdown`<br>`test_llm_plain_text.py::test_markers_only_reply_is_still_an_error` | 19 | Pass |
+| DF-SYS-03 (regression) | FR-RA-04, NFR-03 | `test_llm_cut_off.py::test_cut_off_answer_is_an_explanation_error`<br>`test_llm_cut_off.py::test_complete_answer_is_returned_as_plain_text`<br>`test_llm_cut_off.py::test_request_allows_1024_tokens_for_reasoning_models`<br>`test_llm_cut_off.py::test_cut_off_llm_answer_ends_done_with_the_template` | 4 | Pass |
+| DF-SYS-04 (regression) | FR-RA-04 | `test_config.py::test_default_groq_model_is_one_groq_still_serves`<br>`test_config.py::test_env_example_uses_the_served_groq_model`<br>`test_llm_reasoning_effort.py::test_gpt_oss_models_are_asked_for_low_reasoning_effort`<br>`test_llm_reasoning_effort.py::test_other_models_get_no_reasoning_effort_parameter` | 6 | Pass |
 
 ## 3. Frontend tests
 
@@ -100,7 +103,7 @@ Each member's page is tested with Vitest and React Testing Library against mocke
 
 ## 4. Coverage
 
-**Backend** (`pytest --cov=app --cov-branch`): every module at 100% statements and branches; total 1322 statements and 134 branches, 0 missed. The run prints 3 warnings: a `ResourceWarning` for unclosed SQLite connections in tests and a `StarletteDeprecationWarning` about `httpx` in the test client; neither affects a result.
+**Backend** (`pytest --cov=app --cov-branch`): every module at 100% statements and branches; total 1342 statements and 140 branches, 0 missed. The run prints 3 warnings: a `ResourceWarning` for unclosed SQLite connections in tests and a `StarletteDeprecationWarning` about `httpx` in the test client; neither affects a result.
 
 **Frontend** (`npm run coverage`, v8):
 
@@ -119,28 +122,47 @@ Not covered: `App.tsx`, `Layout.tsx` and `PagePlaceholder.tsx` (routing and layo
 
 | ID | Requirement | What was done | Result | Record |
 |---|---|---|---|---|
-| VA-02 | NFR-03 | API with an invalid `GROQ_API_KEY`; with `LLM_TIMEOUT_SECONDS=1`; with Groq unreachable (dead HTTPS proxy). Upload `sample_lab_report.pdf`, poll to the end | 3 of 3 runs **done** with `explanation_source` "template" and 4 values: 0.921 s (401 Unauthorized), 0.597 s (401), 2.792 s (timeout after one retry). No real key was available, so no "llm" run | this section; raw logs with the owner |
+| VA-02 | NFR-03 | API with an invalid `GROQ_API_KEY`; with `LLM_TIMEOUT_SECONDS=1`; with Groq unreachable (dead HTTPS proxy). Upload `sample_lab_report.pdf`, poll to the end | Fault runs: 3 of 3 **done** with `explanation_source` "template" and 4 values: 0.921 s (401 Unauthorized), 0.597 s (401), 2.792 s (timeout after one retry). Real-key runs on 6 Dec (Groq, sample report, queued → done from the backend log): see the table below this one | this section; raw logs with the owner |
 | VA-03 | NFR-04 | the two 100-concurrent-upload tests, 3 times | 3 of 3 runs pass; "processed exactly once" 0.04 s, 0.11 s, 0.07 s; "stored once" 0.01 s each | this section |
 | VA-04 | NFR-02 | 3 valid PDFs of 5,238,784 bytes (99.92% of 5 MiB) containing the sample values, uploaded through the running API, timed until done | 0.127 s, 0.229 s, 0.156 s against the 30 s target: **pass**. LLM disabled (template); with a key the Groq call adds its latency, capped by `LLM_TIMEOUT_SECONDS` | this section |
 | VA-05 | NFR-01 | basis paths and fault seeding of the trend code | see the records | `basis-paths-trends.md`, `fault-seeding.md` (Abubakar) |
-| VA-06 | NFR-05 | usability walkthrough | **not recorded** at `1f96903` (audit finding AU-07) | pending (Uzair) |
+| VA-06 | NFR-05 | usability walkthrough with one non-team participant (6 Dec 2026, observer Uzair) | T1 glucose reading: 3 interactions (target ≤ 4); T3 value 700: "Glucose must be between 20 and 600 mg/dL." shown under the field and understood; T2 meal: 6 interactions (recorded deviation from the SQAP wording "reading or meal"); findings DF-VA06-1 to 3 | **pass** for glucose logging (`usability-va06.md`) |
 | VA-07 | NFR-08 | fresh install from the README | Run 2: about 11 minutes, no problems | `fresh-install-va07.md` (Abubakar) |
 
-VA-02 to VA-04 ran on 4 to 5 Dec 2026 on a local merge of `dev` with PRs #36 to #42 (the same code as `1f96903`), Windows 11, `uvicorn app.main:create_app --factory`, a new SQLite file per run. Screenshots of every Lab reports page state (upload, rejections, badges, values table, template explanation, 409, failed report, 503) are kept with the SE431 report evidence.
+VA-02 real-key runs (6 Dec 2026, a real Groq key, `sample_lab_report.pdf` with a new metadata title each time; time = queued → done in the backend log):
+
+| Build (code) | Model | Report | Source | Time | Result |
+|---|---|---|---|---|---|
+| `dev` `68bd90b` | `openai/gpt-oss-20b` | 1 | template | – | Groq answered (HTTP 200) with empty text; the fallback produced the template (later explained by DF-SYS-03) |
+| `dev` `68bd90b` | `openai/gpt-oss-120b` | 2 | **llm** | 1.44 s | complete, but with Markdown markers (DF-SYS-02) |
+| DF-SYS-02 fix (`1adbdfe`) | `openai/gpt-oss-120b` | 3 | **llm** | 1.96 s | plain text, but cut off mid-sentence (DF-SYS-03) |
+| DF-SYS-03 fix (`3031d95`) | `openai/gpt-oss-20b` | 4 | **llm** | 1.44 s | complete, all 4 values, plain text |
+| DF-SYS-03 fix (`3031d95`) | `openai/gpt-oss-120b` | 5 | **llm** | 1.49 s | complete, all 4 values, plain text |
+| DF-SYS-04 default model only (`6b00cbf`) | default `openai/gpt-oss-20b` | 1 (new DB) | template | – | answer cut off at 1024 tokens and rejected by the DF-SYS-03 guard (DF-SYS-04 part 2) |
+| DF-SYS-04 fix (`245582d`, = FINAL code) | default `openai/gpt-oss-20b` | 1, 2, 3 (new DB) | **llm** 3 of 3 | 0.74 s, 0.58 s, 0.58 s | complete, all 4 values, plain text |
+
+Every run ended `done` with 4 values. Whenever the LLM answer was missing or rejected, the template was used, as NFR-03 requires.
+
+The VA-02 fault runs, VA-03 and VA-04 ran on 4 to 5 Dec 2026 on a local merge of `dev` with PRs #36 to #42 (the same code as `1f96903`; the backend code they exercise is unchanged on FINAL except `groq_adapter.py` and the default model), Windows 11, `uvicorn app.main:create_app --factory`, a new SQLite file per run. Screenshots of every Lab reports page state (upload, rejections, badges, values table, template explanation, 409, failed report, 503) are kept with the SE431 report evidence.
 
 ## 6. Defects found in Milestone 3
 
 | ID | Found by | Problem | Owner | Status | Corrective action / evidence |
 |---|---|---|---|---|---|
 | DF-SYS-01 | system testing, 4 Dec | daily totals grouped by UTC day, not the patient's local day | Uzair | Closed | PR #32; regression tests in §2 (DF-SYS-01 row) |
+| DF-SYS-02 | system testing, 6 Dec, with a real Groq key (screenshot `FR-RA-03_llm_explanation_card`) | severity low: the Lab reports page showed the LLM explanation with literal Markdown markers (`**HbA1c 6.8 %** – ...`). Cause: `GroqExplanationAdapter.explain` returned the model text unchanged and `SYSTEM_PROMPT` did not ask for plain text; the frontend correctly shows it as plain text | Hamid | Closed after re-test | test `5311d57` (collection failed: `to_plain_text` missing), fix `1adbdfe` (prompt asks for plain text; `to_plain_text` strips emphasis, headings and bullets); 19 new tests, `test_llm_plain_text.py`: `test_bold_value_from_the_system_test_becomes_plain_text`, `test_bold_and_italic_markers_are_removed`, `test_heading_markers_are_removed`, `test_bullet_markers_are_removed`, `test_plain_text_is_unchanged`, `test_explain_returns_the_explanation_without_markdown`, `test_system_prompt_asks_for_plain_text_without_markdown`, `test_markers_only_reply_is_still_an_error`; 382 passed, 100% coverage. Re-test 6 Dec: report 3 `done`, `llm`, no Markdown markers, but its text was cut off (DF-SYS-03). Re-test 6 Dec with the real key after DF-SYS-03: report 4 (`openai/gpt-oss-20b`) and report 5 (`openai/gpt-oss-120b`) both `done`, `llm`, complete (all 4 values, last sentence complete), no `**`, `__`, `#` or `- ` lines; after-fix evidence: screenshots `FR-RA-03_llm_explanation_card_after_fix` and `FR-RA-03_llm_explanation_viewport_after_fix` (report 4, retaken after DF-SYS-03) |
+| DF-SYS-03 | DF-SYS-02 re-test, 6 Dec, with a real Groq key and `openai/gpt-oss-120b` | severity medium: LLM explanations were cut off mid-sentence ("A value of 130 mg/dL exceeds the") and stored as complete; one call returned no text and fell back to the template. Cause: gpt-oss models spend hidden reasoning tokens from the same `MAX_TOKENS = 400` budget as the answer (2 of 3 direct calls ended with `finish_reason` "length", 398 and 363 reasoning tokens), and `GroqExplanationAdapter.explain` never checked `finish_reason` | Hamid | Closed after re-test | test `09fa6cf` (3 failed, 1 passed: no error on "length", `max_tokens` 400, service stored `llm`), fix `3031d95` (`finish_reason` "length" raises `ExplanationError`, so the existing template fallback is used; `MAX_TOKENS = 1024`); 4 new tests, `test_llm_cut_off.py`: `test_cut_off_answer_is_an_explanation_error`, `test_complete_answer_is_returned_as_plain_text`, `test_request_allows_1024_tokens_for_reasoning_models`, `test_cut_off_llm_answer_ends_done_with_the_template`; 386 passed, 100% coverage. Re-test 6 Dec with the real key after DF-SYS-03: report 4 (`openai/gpt-oss-20b`) and report 5 (`openai/gpt-oss-120b`) both `done`, `llm`, complete (all 4 values, last sentence complete), no `**`, `__`, `#` or `- ` lines |
+| DF-SYS-04 | DF-SYS-03 re-test, 6 Dec, with a real Groq key | severity low: with a fresh install the LLM explanation was never used. Cause: (1) the default `GROQ_MODEL` `llama-3.1-8b-instant` (`core/config.py`, `.env.example`) was shut down by Groq on 16 Aug 2026 (https://console.groq.com/docs/deprecations), so a fresh install with a valid key always used the template; (2) with the replacement `openai/gpt-oss-20b` at the default reasoning effort, hidden reasoning used up the 1024-token budget: 12 direct calls on 6 Dec, default effort 4 of 6 cut off (1003–1022 reasoning tokens), `reasoning_effort="low"` 6 of 6 complete (about 11 reasoning, 215 total tokens); the first re-test fell back to the template | Hamid | Closed after re-test | tests `799bdea` (2 failed: default and `.env.example` still `llama-3.1-8b-instant`), fix `6b00cbf` (default `openai/gpt-oss-20b` in `core/config.py` and `.env.example`, comment pointing to the deprecations page); tests `db6f268` (2 failed: no `reasoning_effort` for gpt-oss), fix `245582d` (the adapter sends `reasoning_effort="low"` when the model starts with `openai/gpt-oss`; other models get no parameter); 4 new tests, `test_config.py`: `test_default_groq_model_is_one_groq_still_serves`, `test_env_example_uses_the_served_groq_model`; `test_llm_reasoning_effort.py`: `test_gpt_oss_models_are_asked_for_low_reasoning_effort`, `test_other_models_get_no_reasoning_effort_parameter`; 392 passed, 100% coverage. Re-test 6 Dec with the default model (temp copy, `.env` with the key and no `GROQ_MODEL` line): 3 of 3 uploads `done`, `llm`, complete, all 4 values, no Markdown. Observation, not fixed: an empty `GROQ_MODEL=` line in `.env` is read as `""` instead of the default |
 | DF-VA07-1 to 9 | VA-07 | README setup defects (2 major, 7 minor) | Abubakar | Closed | PR #29; Run 2 passed |
-| DF-VA06-n | VA-06 | not known: walkthrough not recorded (AU-07) | Uzair | Open | – |
+| DF-VA06-1 | VA-06, 6 Dec | severity low: the meal type was left on its default (Breakfast) for a lunch (T2) | Uzair | Open, proposed for after M3 | default the meal type from the time of day, and/or show it next to Save (`usability-va06.md` §4) |
+| DF-VA06-2 | VA-06, 6 Dec | severity low: Brown rice chosen instead of white rice from the suggestions (T2) | Uzair | Open, proposed for after M3 | show the full food name more prominently in the suggestion and item lists |
+| DF-VA06-3 | VA-06, 6 Dec | severity low: + steps the portion by 0.5; the participant expected 1 → 2 and named it the most confusing part | Uzair | Open, proposed for after M3 | label the stepper "portions (½ steps)" or show "1½ portions" |
 | DF-CI-01 | CI, 4 Dec | unpinned `opentelemetry-api` 1.46.0 (installed through FastAPI) broke FastAPI's telemetry: every request returned 500 and 59 backend tests failed in CI | Hamid | Closed | proposed **CA-21**: pin `opentelemetry-api<1.46` (PR #36); preventive: pin direct and critical transitive dependencies. Reproduced in a fresh Python 3.12 venv (59 failed with 1.46.0, 351 passed with 1.45.2) |
 | DF-R3-01 | R3 layout tests | a Test / Result / Unit / Reference range table was not parsed: PyMuPDF returns each cell on its own line | Hamid | Closed | proposed **CA-22**: the parser gap may end with one line break (PR #41, test `c3d3fca` failed, fix `a01d6ed`) |
 | DF-API-01 | CA-13 test design | an upload for a patient id without a patient row returns 409 "duplicate", because the repository maps every `IntegrityError` (here the foreign key) to `DuplicateReportError` | Hamid | Open (no effect while there is one patient, D-12) | proposed **CA-23**: distinguish the UNIQUE violation from other integrity errors in `SqlLabReportRepository.add` |
 
-The proposed CA numbers continue the register after CA-20; they are to be entered in `audit-capa.md` by its owner. CA-10, CA-13 and CA-20 are closed by PRs #37, #38 and #40 (see `rtm-v3.md` §3.3).
+The CA numbers continue the register after CA-20; CA-21 to CA-23 were entered in `audit-capa.md` §5.2 on 6 Dec 2026 (DF-CI-01, DF-R3-01, DF-API-01). CA-10, CA-13 and CA-20 are closed by PRs #37, #38 and #40 (see `rtm-v3.md` §3.3).
 
 ## 7. Conclusion
 
-On the frozen build every designed test case has an automated test and passes (49 of 49), all 363 backend and 230 frontend tests pass, backend coverage is 100% (statements and branches) and frontend coverage is 95.36% statements. VA-02, VA-03 and VA-04 pass. Open items: VA-06 (NFR-05 validation record) and DF-API-01.
+On FINAL (`9515162`) every designed test case and regression row has an automated test that passes (52 of 52). All 392 backend and 230 frontend tests pass; backend coverage is 100% of statements (1342) and branches (140), and frontend coverage is 95.36% of statements. VA-02 (now including real-key LLM runs: 3 of 3 `llm` with the default model), VA-03, VA-04, VA-05, VA-06 (glucose logging; the meal count is a recorded deviation) and VA-07 pass. System testing found DF-SYS-01 to DF-SYS-04, all closed after re-test. Open: DF-API-01 (no effect while there is one patient, D-12) and the usability improvements DF-VA06-1 to 3 (proposed for after M3).

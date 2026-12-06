@@ -1,6 +1,9 @@
 # Design integrity at Milestone 3: deviations, patterns and RF-2
 
 Owner: Muhammad Abubakar. Checked on `dev` at `b77452f` (3 Dec 2026). For the SE423 report.
+Updated to the final build on 6 Dec 2026 by Muhammad Hamid Quyyum; reviewed by Muhammad Abubakar in the PR.
+
+**Final build:** FINAL (`9515162`, `dev` after PR #47, to be tagged `m3-submission`). The pattern tables (§2) and the layering checks were rechecked on FINAL on 6 Dec 2026. §3 (RF-2 evidence) is unchanged.
 
 ## 1. Deviations from the M1 design
 
@@ -15,16 +18,16 @@ D-01 to D-11 are from SE423 M2, Table IV ("M1 Design versus M2 Implementation");
 | D-05 | `LabReportRepository`: `add`, `update_status`, `find_by_patient` | Added `get`, `find_by_hash`, `save_results`, `fail_unfinished`, `delete`, `replace_failed` | Duplicate check (NFR-04), results, restart recovery (CA-06) and atomic re-upload (CA-11) | Hamid | Kept |
 | D-06 | `ReportService`: `upload`, `process`, `list_reports` | Added `get_report`, `recover_interrupted`, `next_job`, `job_done`, `wait_until_idle`, `mark_failed` | The queue stays private; workers and tests use these methods | Hamid | Kept |
 | D-07 | Factory with `create()` | Added `create_fallback()` | Returns the template generator used when the primary one fails (NFR-03) | Hamid | Kept |
-| D-08 | API depends only on services | `api/glucose.py:9`, `meals.py:9`, `reports.py:13` import `DEFAULT_PATIENT_ID` from `infrastructure.db.init_db` | Known exception while there is one patient | Hamid | **Open; now also `api/trends.py:8`** (the import moved with RF-2). To be removed by RF-4 (`current_patient_id` dependency, constant in `core`), which must cover all four routers |
+| D-08 | API depends only on services | `api/glucose.py:9`, `meals.py:9`, `reports.py:13` import `DEFAULT_PATIENT_ID` from `infrastructure.db.init_db` | Known exception while there is one patient | Hamid | **Resolved** by RF-4 (`a7bc87b`, PR #38, merge `16bbc3a`): the constant moved to `core/patient.py:8`, all four routers use `current_patient_id` (`api/dependencies.py:26`), and on FINAL `grep -n "app.infrastructure" app/api/*.py` finds nothing |
 | D-09 | (not in M1) | `LabValueParser` (`services/lab_value_parser.py`) | Keeps regex parsing out of `ReportService` (SRP); 30 focused tests | Hamid | Kept |
-| D-10 | 5 exception subclasses | Added `DuplicateReportError` (subclass of `InvalidFileError`) and `InvalidMealError` (subclass of `InvalidReadingError`) | 409 for duplicates and 422 for meals without changing the central error table | Hamid, Uzair | Kept; B1 (CA-10) adds a new top-level error for 503, which needs one table entry |
+| D-10 | 5 exception subclasses | Added `DuplicateReportError` (subclass of `InvalidFileError`) and `InvalidMealError` (subclass of `InvalidReadingError`) | 409 for duplicates and 422 for meals without changing the central error table | Hamid, Uzair | Kept; CA-10 added `QueueFullError` (`core/exceptions.py:66`, code `queue_full`) with one table entry (`api/error_handlers.py:32`, 503) (`350ca3c`, PR #37) |
 | D-11 | Concrete classes injected with FastAPI `Depends` | Services built once in `create_app`, stored in `app.state`; routers get them through `Depends(get_*_service)` | `ReportService` owns the queue and lock, so there must be exactly one instance per application, created in the running event loop | Hamid | Kept |
-| **D-12** | Patient ID from a logged-in user (M1: login at M3) | **No login UI.** The patient ID comes from one `current_patient_id` dependency, and `get_report(patient_id, report_id)` returns 404 for another patient's report | M3 decision: a single demo patient; login would add a large security surface without adding a graded module. Ownership is still checked, so the API is ready for several patients | Hamid | **Done**: RF-4 `a7bc87b`; CA-13 test `dcdb508` → fix `b00d9ed`; PR #38, merge `16bbc3a` |
+| **D-12** | Patient ID from a logged-in user (M1: login at M3) | **No login UI.** The patient ID comes from one `current_patient_id` dependency, and `get_report(patient_id, report_id)` returns 404 for another patient's report | M3 decision: a single demo patient; login would add a large security surface without adding a graded module. Ownership is still checked, so the API is ready for several patients | Hamid | **Resolved**: RF-4 `a7bc87b`; CA-13 test `dcdb508` → fix `b00d9ed`; PR #38, merge `16bbc3a` |
 | **D-13** | One router per module | `GET /trends` (M2) lived in `api/glucose.py` (M1) | — | Abubakar | **Done** by RF-2: moved to `api/trends.py` (commit `a08369a`, PR #25, merge `b77452f`); see §3 |
 
 ## 2. Pattern integrity
 
-The three M1 patterns, where they are on `dev` and how they were checked.
+The three M1 patterns, where they are on FINAL (`9515162`) and how they were checked.
 
 ### Strategy: trend detectors (M2, FR-TA-03, FR-TA-04)
 
@@ -33,8 +36,8 @@ The three M1 patterns, where they are on `dev` and how they were checked.
 | Strategy interface | `TrendDetector` (ABC), `backend/app/domain/trends.py:55`, `detect()` at `:59` |
 | Concrete strategy 1 | `PostMealHighDetector`, `backend/app/services/trend_detectors.py:19`, `detect()` at `:25` |
 | Concrete strategy 2 | `TimeOfDayLowDetector`, `backend/app/services/trend_detectors.py:37`, `detect()` at `:48` |
-| Context | `TrendService`, `backend/app/services/trend_service.py:19`; stores the strategies at `:24` and runs every one at `:58–59` |
-| Strategies chosen | composition root `backend/app/main.py:103–104` (`TrendService(glucose_service, [PostMealHighDetector(), TimeOfDayLowDetector()])`) |
+| Context | `TrendService`, `backend/app/services/trend_service.py:19`; stores the strategies at `:24` and runs every one in `_detect` at `:56–59` |
+| Strategies chosen | composition root `backend/app/main.py:106–107` (`TrendService(glucose_service, [PostMealHighDetector(), TimeOfDayLowDetector()])`) |
 
 Integrity: exactly two classes implement `TrendDetector`; `TrendService` depends only on the interface; adding a pattern means a new class and one change in `main.py` (Open/Closed). Each detector is tested on its own (`test_trend_detectors.py`, 14 tests with the Part A test) and through the service (`test_trend_service.py`).
 
@@ -45,28 +48,28 @@ Integrity: exactly two classes implement `TrendDetector`; `TrendService` depends
 | Product interface | `ExplanationGenerator` (ABC), `backend/app/domain/lab_reports.py:114`, `explain()` at `:123` |
 | Creator | `ExplanationGeneratorFactory`, `backend/app/infrastructure/explanation_factory.py:17` |
 | Factory methods | `create()` at `:23` (Groq adapter when an API key is set, else the template); `create_fallback()` at `:32` (always the template; D-07) |
-| Concrete products | `GroqExplanationAdapter` (`infrastructure/groq_adapter.py:43`), `TemplateExplanationGenerator` (`infrastructure/template_explanation.py:11`) |
-| Client | `ReportService` receives `generator` and `fallback` (`main.py:53`, `:57–58`) and calls the fallback when the primary fails (`services/report_service.py:154–161`) |
+| Concrete products | `GroqExplanationAdapter` (`infrastructure/groq_adapter.py:71`), `TemplateExplanationGenerator` (`infrastructure/template_explanation.py:11`) |
+| Client | `ReportService` receives `generator` and `fallback` (`main.py:54`, `:58–59`) and calls the fallback when the primary fails (`services/report_service.py:167–176`, `_explain`) |
 
-Integrity: `ReportService` never names a concrete generator; the choice depends only on `Settings.llm_enabled`. Fault-injection tests (VA-02) cover the fallback.
+Integrity: `ReportService` never names a concrete generator; the choice depends only on `Settings.llm_enabled`. Fault-injection tests (VA-02) cover the fallback. On FINAL the fallback also covers a cut-off LLM answer, which the adapter turns into `ExplanationError` (DF-SYS-03, `test_cut_off_llm_answer_ends_done_with_the_template`), so the pattern did not have to change.
 
 ### Adapter: PDF text and LLM (M4)
 
 | Target interface | Adapter (file:line) | Adaptee |
 |---|---|---|
 | `TextExtractor` (`domain/lab_reports.py:106`, `extract()` at `:110`) | `PyMuPDFTextExtractor` (`infrastructure/pymupdf_extractor.py:12`) | PyMuPDF: `pymupdf.open(stream=..., filetype="pdf")` at `:18` |
-| `ExplanationGenerator` (`domain/lab_reports.py:114`) | `GroqExplanationAdapter` (`infrastructure/groq_adapter.py:43`, `from_settings` at `:53`) | Groq SDK: `groq.Groq(...)` at `:55` |
+| `ExplanationGenerator` (`domain/lab_reports.py:114`) | `GroqExplanationAdapter` (`infrastructure/groq_adapter.py:71`, `from_settings` at `:81`, `explain` at `:93`) | Groq SDK: `groq.Groq(...)` at `:83` |
 
-Integrity: the third-party libraries are imported only in these two infrastructure files; services see only the domain interfaces.
+Integrity: the third-party libraries are imported only in these two infrastructure files (`groq_adapter.py:10`, `pymupdf_extractor.py:6`, rechecked on FINAL); services see only the domain interfaces. The DF-SYS-02 to 04 fixes (plain text, cut-off check, `reasoning_effort`) all stayed inside the Groq adapter.
 
-### Layering checks run on `dev` (`b77452f`)
+### Layering checks rerun on FINAL (`9515162`, 6 Dec 2026; first run on `b77452f`)
 
 | Check | Result |
 |---|---|
 | `services/` imports `app.infrastructure`, `app.api`, `fastapi` or `sqlalchemy` | none |
 | `domain/` imports a framework or an outer layer | none |
 | `HTTPException` raised in `services/` | none |
-| `api/` imports `app.infrastructure` | 4 lines, all `DEFAULT_PATIENT_ID` (D-08): `glucose.py:9`, `meals.py:9`, `reports.py:13`, `trends.py:8` |
+| `api/` imports `app.infrastructure` | **none** (at `b77452f`: 4 lines, all `DEFAULT_PATIENT_ID`, D-08; removed by RF-4) |
 | Classes implementing the pattern interfaces | `PostMealHighDetector`, `TimeOfDayLowDetector`, `GroqExplanationAdapter`, `TemplateExplanationGenerator`, `PyMuPDFTextExtractor`, as designed |
 | Concrete infrastructure classes instantiated outside `main.py` | only `TemplateExplanationGenerator()` inside the factory (`explanation_factory.py:29`, `:34`), which is the factory's job |
 
