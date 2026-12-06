@@ -54,7 +54,7 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
 The API runs at http://localhost:8000/api and the interactive docs at http://localhost:8000/docs. Leave this terminal running.
-`GROQ_API_KEY` in `.env` is optional; without it, lab reports use the template explanation. `MAX_QUEUED_REPORTS` (default 20) limits how many uploaded reports may wait for processing; further uploads get 503.
+`GROQ_API_KEY` in `.env` is optional; without it, lab reports use the template explanation. With a key, the explanation comes from the model in `GROQ_MODEL`, by default `openai/gpt-oss-20b` as in `.env.example` (Groq retired the earlier default, `llama-3.1-8b-instant`, on 16 Aug 2026). Keep the line as copied: an empty `GROQ_MODEL=` is read as an empty model name, not as the default. `MAX_QUEUED_REPORTS` (default 20) limits how many uploaded reports may wait for processing; further uploads get 503.
 
 ### 3. Frontend (terminal 2, from the repository root)
 
