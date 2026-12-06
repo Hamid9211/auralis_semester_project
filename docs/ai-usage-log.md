@@ -92,7 +92,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Set up the React frontend that all members build on: Vite + React + TypeScript scaffold, Tailwind CSS, React Router, ESLint, Vitest with React Testing Library and coverage, the shared API client, `useFieldErrors`, shared UI components, the layout with navigation and health dot, and two CI jobs. |
 | Prompt / activity summary | Asked for task A1 exactly as in the M3 plan, in nine fixed commits (scaffold, then test → feat pairs for API error parsing, field-error mapping and the health indicator, then the CI frontend job and the gitleaks secret scan), with the tests run and seen failing before each test commit. |
 | AI-generated material adopted | `frontend/` scaffold and configuration (`vite.config.ts`, `eslint.config.js`, `package.json`, `package-lock.json`), `src/api/client.ts`, `src/lib/apiError.ts`, `fieldErrors.ts`, `health.ts`, `cn.ts`, `src/hooks/useFieldErrors.ts`, `src/components/` (Layout, HealthDot, Button, Card, Input, Select, Badge, Field), the four placeholder pages and empty per-module API files, the tests, `frontend/.env.example`, and the `frontend` and `secret-scan` jobs in `.github/workflows/ci.yml`; branch `feature/frontend-setup`, PR #23. |
-| Modifications made | |
+| Modifications made | While building the Glucose form, the shared A1 component `ui/Input.tsx` was changed to pass a `ref` to the input for React 19 (commit `61f1c3a`, PR #24). The review comment on PR #23 ("Looks fine add comment for better knowing", Muhammad Hamid Quyyum) was not followed by a commit; the PR was merged 9 s after the approval. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | Each test commit was run and seen failing before it was committed; before every other commit `npm run lint`, `npm test -- --run`, `npm run build` and the backend pytest passed (51 frontend tests; 328 backend tests). `npm ci` checked from the lockfile. Git history searched for secret patterns before the gitleaks job was added (no findings, no allowlist). CI green on GitHub (backend, frontend, gitleaks); PR reviewed and merged by another member. |
 
 ### Entry M3-2: Glucose and Trends pages, task A2 (responsible: Muhammad Abubakar)
@@ -103,7 +103,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Build the Glucose page (logging form in at most 4 interactions, client checks, server field errors, readings list with delete and date filter) and the Trends page (period toggle, time in range and counts, Recharts chart with level colours and reference lines at 70 and 180, finding cards). |
 | Prompt / activity summary | Asked for task A2 against the API contract, in ten commits (five test → feat pairs), with pure logic in `src/lib/`, an NFR-05 test that counts user interactions, and a chart test that really renders the SVG in jsdom. |
 | AI-generated material adopted | `src/lib/glucose.ts`, `src/lib/trends.ts`, `src/api/glucose.ts`, `src/api/trends.ts`, `src/components/glucose/ReadingForm.tsx`, `ReadingsList.tsx`, `src/components/trends/TrendChart.tsx`, `src/pages/GlucosePage.tsx`, `TrendsPage.tsx`, `src/test/apiMock.ts`, the tests, and the `recharts` dependency; branch `feature/frontend-glucose-trends`, PR #24. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation; the output was reviewed and approved unchanged by Muhammad Hamid Quyyum in PR #24 ("Looks good"). (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | Every test commit seen failing first; all gates passed before every other commit; 110 frontend tests, 95.29% statement coverage; date logic also run with TZ set to UTC, America/New_York and Asia/Karachi; both pages checked by hand against the running backend; PR reviewed and merged by another member. |
 
 ### Entry M3-3: RF-2, move /trends into its own router (responsible: Muhammad Abubakar)
@@ -114,7 +114,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Refactor the low-cohesion `api/glucose.py` by moving `GET /trends` into `api/trends.py` (D-13), and record before/after evidence for SE423. |
 | Prompt / activity summary | Asked to measure the file before the change, move the endpoint without changing URL, response, behaviour or tests, register the router additively in `main.py`, and measure again. |
 | AI-generated material adopted | `backend/app/api/trends.py`, the edit to `api/glucose.py`, two added lines in `main.py` (commit `a08369a`, PR #25); the before/after notes used in `docs/m3/design-integrity.md` §3. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation; the output was reviewed and approved unchanged by Muhammad Hamid Quyyum in PR #25. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | Same 328 tests before and after, 100% statement coverage, Pylint 9.98 (app) and 10.00 (tests and both files); the OpenAPI definition of `/api/trends` compared before and after (only the tag changed); PR reviewed and merged by another member. |
 
 ### Entry M3-4: Basis paths and fault seeding, VA-05 (responsible: Muhammad Abubakar)
@@ -125,7 +125,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | White-box analysis of `classify` and both trend detectors (CFGs, V(G) by hand and by tool, basis paths mapped to tests), fault seeding with six planted faults, and a test for the surviving fault. |
 | Prompt / activity summary | Asked for the CFGs as node/edge lists, V(G) by hand and with `radon cc -s` with the difference explained, the uncovered paths shown before any test was written, six faults seeded one at a time and reverted, and tests only for uncovered paths or surviving faults. |
 | AI-generated material adopted | The analysis and tables in `docs/m3/basis-paths-trends.md` and `docs/m3/fault-seeding.md`; the test `test_equal_sized_later_group_does_not_replace_the_first` (commit `d8140f8`, branch `test/basis-paths-trends`). |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation; the test was approved by Muhammad Hamid Quyyum in PR #26 and the two records in PR #28. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | V(G) checked three ways (hand, mccabe 0.7.0, radon 6.0.1 with its counting rules read from the radon source); test inputs traced through the code to confirm the paths; each fault run against the full suite and the file restored with `git checkout` (git status empty afterwards); F5 seeded again to show the new test fails with `(3, 4) == (1, 2)`; 329 tests pass on the real code. |
 
 ### Entry M3-5: .mailmap and the VA-07 checklist (responsible: Muhammad Abubakar)
@@ -136,7 +136,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Unify each member's git identities for the SCM evidence and GQM, and prepare the timed fresh-install checklist for the paired team (NFR-08). |
 | Prompt / activity summary | Asked to map every author identity in `git log --all` to one canonical name and email per person, and for a checklist that follows the README steps with times per step and the 15-minute target. |
 | AI-generated material adopted | `.mailmap` (commit `6749f08`, branch `chore/mailmap`); `docs/m3/fresh-install-va07.md` (the session results are filled in by the tester and observer). |
-| Modifications made | |
+| Modifications made | `.mailmap`: no change by Abubakar after `6749f08` (the missing no-reply line for Uzair was added later by Hamid, PR #45). VA-07 record: the first version (`fc19f8c`) named an AI agent (Claude Code) as tester; `2260701` added Zain Jamshed's reported runs; `479181d` recorded VA-07 as Zain's runs and kept the agent run as a pre-check note; `b8524fe` removed that note. An AI-log entry for the pre-check and README fix was added (`5a9c9cb`) and then deleted (`958ff97`). All in PR #29, approved by Muhammad Hamid Quyyum. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | `git shortlog -sne --all` before (6 identities) and after (exactly 3 people) and `git check-mailmap` on each old identity; checklist steps compared with `README.md` on `dev`. |
 
 ### Entry M3-6: GQM programme, data to date (responsible: Muhammad Abubakar)
@@ -147,7 +147,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Define the goal, questions and metrics and collect the real data for defect containment (Q1), maintainability per baseline (Q2) and process (Q3). |
 | Prompt / activity summary | Asked to check the CAPA counts against the M2 report, measure Pylint, radon, coverage and LOC in git worktrees of each baseline, measure the frontend on `dev`, and fetch PRs and reviews from the GitHub REST API without a token. |
 | AI-generated material adopted | `docs/m3/gqm.md`: tables, measurement commands and the draft interpretations. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation (`65536ec`); the output was reviewed and approved unchanged by Muhammad Hamid Quyyum in PR #28. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | Every number comes from a command run on 3 Dec 2026 (listed in the appendix); CAPA sources checked against Table XXIV of the SE431 M2 report; `m1-baseline` confirmed to hold only placeholders; worktrees removed afterwards. |
 
 ### Entry M3-7: SQAP sections 1 to 4 (responsible: Muhammad Abubakar)
@@ -158,7 +158,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Write SQAP sections 1–4 following the IEEE 730-2014 outline of the SE431 M1 report (Table III), specific to Auralis. |
 | Prompt / activity summary | Asked for purpose and scope, definitions, references, organisation and independence with the M3 leads, product risk (R1–R14 plus R15 and R16), tools with real versions, standards and conventions, and the M3 schedule, leaving sections 5–7 to Muhammad Hamid Quyyum. |
 | AI-generated material adopted | `docs/m3/sqap.md` sections 1–4 and the headings of sections 5–7. |
-| Modifications made | |
+| Modifications made | Corrected the CAPA ownership counts in §4.1 to "5 of 19 (CA-02, CA-03, CA-04, CA-07, CA-08), against 13 owned by Muhammad Hamid Quyyum and 1 (CA-18) by Muhammad Abubakar" (commit `e7b0289`, after `b44667b`). Reviewed and approved by Muhammad Hamid Quyyum in PR #28. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | Tool versions taken from `pip show` and `npm ls`; risks and statuses checked against SE431 M2 Table XXIII; CAPA ownership counts re-checked against Table XXIV and corrected in a follow-up commit; to be reviewed by Muhammad Hamid Quyyum in the pull request. |
 
 ### Entry M3-8: Design integrity, deviations and RF-2 evidence (responsible: Muhammad Abubakar)
@@ -169,7 +169,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Bring the SE423 deviation table up to M3 (D-01 to D-13), locate the three patterns in the current code, and present the RF-2 before/after evidence. |
 | Prompt / activity summary | Asked to take D-01 to D-11 from the SE423 M2 report, add D-12 and D-13, give each pattern's file:line on `dev`, and use the recorded RF-2 measurements. |
 | AI-generated material adopted | `docs/m3/design-integrity.md`. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation (`71ebce4`); the output was reviewed and approved unchanged by Muhammad Hamid Quyyum in PR #28. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | File:line references checked with grep on `dev` at `b77452f`; layering rules checked by searching the imports of `services/`, `domain/` and `api/`; deviation texts compared with Table IV of the SE423 M2 report. |
 
 ### Entry M3-9: Demo script (responsible: Muhammad Abubakar)
@@ -180,7 +180,7 @@ Milestone 1 entries are in the appendices of the M1 reports. Milestone 2 entries
 | Purpose | Plan the 8-minute final demo with each member showing their own module, timings, preparation steps and one likely Q&A question per member. |
 | Prompt / activity summary | Asked for a timed script: Abubakar (Glucose, Trends, health dot, CI), Uzair (Meals), Hamid (Lab reports with the template fallback and a 409), with the parts for unmerged pages marked to confirm. |
 | AI-generated material adopted | `docs/m3/demo-script.md`. |
-| Modifications made | |
+| Modifications made | No changes found in the repository after generation (`3728193`); the output was reviewed and approved unchanged by Muhammad Hamid Quyyum in PR #28. (drafted from the repository record on 6 Dec 2026; confirmed by Muhammad Abubakar) |
 | Verification performed | Claims about existing code checked in the code (e.g. SHA-256 file hash and the UNIQUE constraint for 409); the parts for Meals and Lab reports are marked "to confirm when their pages are merged"; to be rehearsed with a stopwatch. |
 
 ### Entry M3-10: RF-1 schema refactoring, food-search timing test and static-analysis run SA-8 (responsible: Ahmad Uzair Shah)
