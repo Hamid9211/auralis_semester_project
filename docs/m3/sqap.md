@@ -7,6 +7,8 @@ Structure: IEEE 730-2014 (outline in SE431 M1, Table III). Version for Milestone
 | 1 to 4 | Muhammad Abubakar | Muhammad Hamid Quyyum |
 | 5 to 7, integration | Muhammad Hamid Quyyum | Muhammad Abubakar |
 
+Sections 1 to 4: updated to the final build on 6 Dec 2026 by Muhammad Hamid Quyyum; reviewed by Muhammad Abubakar in the PR.
+
 ## 1. Purpose and scope
 
 This plan defines how the Code Wizards team assures the quality of **Auralis**, a web application for patients with diabetes, across Milestones 1 to 3 of the joint SE423/SE431 project. Auralis has four modules: M1 Glucose Logging, M2 Health Trend Analysis, M3 Meal and Nutrition Logging, and M4 Medical Report Analyzer. It consists of a FastAPI backend (`backend/`), a React frontend (`frontend/`), a SQLite database and a GitHub Actions pipeline.
@@ -50,7 +52,7 @@ This plan defines how the Code Wizards team assures the quality of **Auralis**, 
 | TC-xx-nn | A test case ID in the test design |
 | V(G) | Cyclomatic complexity, E − N + 2 of the CFG |
 | V-nn / VA-nn | Verification / validation activities of the V&V plan (IEEE 1012-2016, SE431 M2) |
-| Baseline | A tagged, reviewed state of `main`: `m1-baseline`, `m2-baseline`, `m3-final` |
+| Baseline | A tagged, reviewed state of `main`: `m1-baseline`, `m2-baseline`, `m3-final` (frozen build), `m3-submission` (submitted build) |
 | Fasting / before meal / after meal / bedtime | The four contexts of a glucose reading (FR-GL-01) |
 | HbA1c | Glycated haemoglobin (%), the average glucose of about 3 months; one of the lab values M4 reads (reference 4.0–5.6%) |
 | Low / In range / High | Classification of a reading: below 70, 70 to 180 inclusive, above 180 mg/dL (FR-TA-01) |
@@ -124,14 +126,14 @@ New risks for M3 (rated in the final register):
 
 | ID | Risk | Cause | Mitigation |
 |---|---|---|---|
-| R15 | Frontend–API contract drift | Pages are written by three members against the API contract (CLAUDE.md §5 / README); a backend change (e.g. RF-1 schemas, B2 patient ID) can break a page without failing the backend tests | One typed client (`src/api/client.ts`) and typed per-module API files; page tests mock the documented response shapes; the frontend job runs lint, tests and build on every PR; a manual end-to-end check of all four pages on the `m3-final` build (VA-08) |
+| R15 | Frontend–API contract drift | Pages are written by three members against the API contract (CLAUDE.md §5 / README); a backend change (e.g. RF-1 schemas, B2 patient ID) can break a page without failing the backend tests | One typed client (`src/api/client.ts`) and typed per-module API files; page tests mock the documented response shapes; the frontend job runs lint, tests and build on every PR; a manual end-to-end check of all four pages on the final build (VA-08) |
 | R16 | Demo-day failure | No network or an invalid Groq key on the demo machine | The template fallback (`ExplanationGeneratorFactory.create_fallback`) explains reports without the LLM (NFR-03, VA-02); run the demo from a local build with SQLite; rehearse with `GROQ_API_KEY` unset (`demo-script.md`) |
 
 Observation for the register owner: neither trend detector validates `min_count ≥ 1` (`basis-paths-trends.md` §5). The composition root uses the defaults, so it has no effect on the delivered system.
 
 ### 4.3 Tools
 
-Versions as installed on 3 Dec 2026 (`pip show`, `npm ls --depth=0`, `--version`).
+Versions as installed on 3 Dec 2026 (`pip show`, `npm ls --depth=0`, `--version`). The final measurements (`test-execution.md`) were taken on another member's machine with Python 3.13.2, Node 23.10.0 and npm 10.9.2, and the same `requirements.txt` and `package-lock.json`.
 
 | Purpose | Tool | Version |
 |---|---|---|
@@ -162,7 +164,7 @@ Versions as installed on 3 Dec 2026 (`pip show`, `npm ls --depth=0`, `--version`
 | Testing | Test first: a `test:` commit seen failing, then `feat:`/`fix:`; test-only commits for existing code are labelled as such; tests named after the behaviour and traced to requirement or test-case IDs | commit history (SCM evidence); reviews |
 | Coverage | ≥ 60% statements for the backend (NFR-07) | CI: `pytest --cov=app --cov-fail-under=60` |
 | Branches | `feature/<module>-<desc>`, `fix/`, `refactor/`, `test/`, `docs/`, `chore/` from the latest `dev`; never commit to `dev` or `main` | rulesets on `dev` and `main` |
-| Pull requests | Base `dev`; one approval by a non-author (anyone may then merge); merge commits only (no squash, no rebase); no force pushes | rulesets (CA-09, CA-19): one approval, force push and deletion blocked, the `backend` check required. Merge commits only is a team convention: the rulesets still allow squash and rebase (`rtm-v3.md` §3.2). Recommendation: allow only merge commits and also require the `frontend` and `gitleaks` checks |
+| Pull requests | Base `dev` (release PRs: `dev` → `main`); one approval by a non-author (anyone may then merge); merge commits only (no squash, no rebase); no force pushes | rulesets (CA-09, CA-19): one approval, force push and deletion blocked, the `backend` check required. Merge commits only is a team convention: the rulesets still allow squash and rebase (`rtm-v3.md` §3.2). Recommendation: allow only merge commits and also require the `frontend` and `gitleaks` checks |
 | Commit messages | Prefixes `test:`, `feat:`, `fix:`, `refactor:`, `docs:`, `ci:`, `chore:` with a scope; committed from the member's own account (CA-05); identities unified by `.mailmap` | reviews; GQM Q3 |
 | Secrets | `.env` git-ignored; only `.env.example` files with empty keys committed | gitleaks job (V-09) |
 | AI use | Every AI-assisted task logged in `docs/ai-usage-log.md` (tool, purpose, prompt summary, material adopted, modifications by the member, verification) | reviews |
@@ -177,14 +179,14 @@ Milestone 3 runs from 2 to 7 December 2026. Each member plans about 19 commits.
 | Wed 2 Dec 2026 | **G1**: frontend setup (A1) merged into `dev` (PR #23) | CI frontend job and gitleaks scan (V-09) in place |
 | Wed 2 – Fri 4 Dec | Feature work A2–A4, B1–B4, RF-1–RF-4 | basis paths and fault seeding (VA-05); GQM data to date; static analysis SA-8; timing tests (VA-04); VA-06 usability; VA-07 fresh install |
 | Sat 5 Dec 2026 | **G2**: feature freeze (night); after it only fixes, tests and documents | final risk register; audit and CAPA closure; RTM v3 |
-| Sun 6 Dec 2026 | Tag **`m3-final`** on `main` | every reported number measured on the tag (test execution and coverage report, GQM `m3-final` column); SE423 and SE431 reports assembled |
+| Sun 6 Dec 2026 | Tag **`m3-final`** on `main` (frozen build); after the post-freeze fixes DF-SYS-02 to 04 (PR #47) and the final documents, tag **`m3-submission`** | every reported number measured on FINAL (`9515162`, tagged `m3-submission`), not on `m3-final`, because system testing with a real LLM key found three defects after the freeze; SE423 and SE431 reports assembled |
 | Mon 7 Dec 2026 | **Submission** and demo | demo (`demo-script.md`), individual Q&A |
 
 Resources: three members, their laptops (Windows, PowerShell or Command Prompt), GitHub Actions on `ubuntu-latest`, one tester from the paired team for VA-07.
 
 ## 5. Activities, outcomes and tasks
 
-Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the activity, who did it, the outcome and the record that proves it. Numbers are measured on the frozen build `dev` at `1f96903` (B0; the content of `m3-final`) unless another build is named.
+Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the activity, who did it, the outcome and the record that proves it. Numbers are measured on FINAL (`9515162`, to be tagged `m3-submission`) unless another build is named. The freeze build `1f96903` (content of `m3-final`) was measured first; DF-SYS-02 to DF-SYS-04 were fixed after it, so everything was re-measured on FINAL.
 
 ### 5.1 Product assurance
 
@@ -201,7 +203,7 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 | Activity | Scope | Outcome | Record |
 |---|---|---|---|
 | Requirements traceability | every FR and NFR of M1 | RTM v3: 27 V, 0 P, 0 N of 27 (NFR-05 V since the VA-06 record of 6 Dec 2026) | `docs/m3/rtm-v3.md` |
-| Fagan inspection INS-01 (M2) | `services/report_service.py` | defects D-01 to D-11 → CA-10 to CA-17; all closed at `m3-final` (CA-10 and CA-13 in M3) | SE431 M2 §II; `audit-capa.md` §5.1 |
+| Fagan inspection INS-01 (M2) | `services/report_service.py` | defects D-01 to D-11 → CA-10 to CA-17; all closed (CA-10 and CA-13 in M3, PRs #37 and #38) | SE431 M2 §II; `audit-capa.md` §5.1 |
 | INS-02 (planned for M3) | trend detectors | **waived** (§6.3); the same code was covered by basis-path testing and fault seeding (VA-05) | `basis-paths-trends.md`, `fault-seeding.md` |
 | Static analysis SA-1 to SA-6 (M2) | `app/` and `tests/` | E1136 false positives (CA-01) and test-code findings (CA-02 to CA-04) fixed; 10.00/10 on both | SE431 M2 §III, Table runs |
 | Static analysis SA-7, SA-8 (M3) | backend and the new frontend | SA-8: findings F-01 to F-09; F-08 closed by RF-1 (CA-08), F-09 by CA-20 | `static-analysis-sa8.md` |
@@ -212,9 +214,9 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 
 | Activity | Outcome | Record |
 |---|---|---|
-| Black-box and white-box test cases of SE431 M2 (TC-GL, TC-TA, TC-ML, TC-RA, TC-WB) and the M3 cases | 49 of 49 pass on the frozen build `1f96903` | `test-execution.md` §2–3 |
-| Automated suites | backend 363 tests, 100% statements, 100% branches; frontend 230 tests, 95.36% statements | `test-execution.md` §4 |
-| Validation VA-02 (LLM failure → template) | 3 of 3 runs done with a template explanation | `test-execution.md` §5 |
+| Black-box and white-box test cases of SE431 M2 (TC-GL, TC-TA, TC-ML, TC-RA, TC-WB) and the M3 cases | 52 of 52 rows pass on FINAL (49 designed and corrective-action rows, 3 DF-SYS regression rows) | `test-execution.md` §2–3 |
+| Automated suites | backend 392 tests, 100% of 1342 statements and 140 branches; frontend 230 tests, 95.36% statements | `test-execution.md` §4 |
+| Validation VA-02 (LLM failure → template) | 3 of 3 fault runs done with a template explanation; real-key runs on 6 Dec: with the default model 3 of 3 `llm`, and every missing or cut-off answer ended in the template | `test-execution.md` §5 |
 | VA-03 (100 concurrent uploads) | 3 of 3 runs pass | `test-execution.md` §5 |
 | VA-04 (≈ 5 MiB report < 30 s, NFR-02) | 3 of 3 runs below 0.25 s (template explanation) | `test-execution.md` §5 |
 | VA-05 basis paths and fault seeding | see the record | `basis-paths-trends.md`, `fault-seeding.md` |
@@ -229,7 +231,7 @@ Structure from SE431 M1, Table III (IEEE 730-2014 clause 5). Each row names the 
 
 #### 5.1.5 Measure products
 
-Product measures are collected for the GQM programme (`gqm.md`, column `m3-final`): test counts, statement and branch coverage, Pylint scores, cyclomatic complexity (`radon cc -a app`), lines of code, and defect counts by source. Values: `gqm.md` (B3) and `test-execution.md` §4.
+Product measures are collected for the GQM programme (`gqm.md`, final column, measured on FINAL): test counts, statement and branch coverage, Pylint scores, cyclomatic complexity (`radon cc -a app`), lines of code, and defect counts by source. Values: `gqm.md` (B3) and `test-execution.md` §4.
 
 ### 5.2 Process assurance
 
@@ -238,8 +240,8 @@ Product measures are collected for the GQM programme (`gqm.md`, column `m3-final
 | Process | Check | Outcome | Record |
 |---|---|---|---|
 | Test-first development | every behaviour has a `test:` commit seen failing before its `feat:`/`fix:`; test-only commits for existing code are labelled as such | audit C1 sample; Hamid's M3 pairs listed in the PR descriptions (#37, #38, #41, #42) | `audit-capa.md` §3 |
-| Branching and PRs | work branches from `dev`; PRs into `dev`; merge commits only; no direct pushes | 21 M3 PRs (#22–#42), all into `dev`, all merged with a merge commit (release PR into `main`) | `rtm-v3.md` §3 (SCM) |
-| Independent review | every PR approved by a non-author before merge | 21 of 21; review depth is audit finding AU-03 (most approvals have no comment) | `audit-capa.md` C2; `rtm-v3.md` §3 |
+| Branching and PRs | work branches from `dev`; PRs into `dev`; merge commits only; no direct pushes | 25 merged M3 PRs (#22–#47 without #46, closed unmerged): 24 into `dev`, the release PR #44 into `main`; all with a merge commit | `rtm-v3.md` §3 (SCM) |
+| Independent review | every PR approved by a non-author before merge | 25 of 25; review depth is audit finding AU-03 (no requested changes; review texts of one to four words) | `audit-capa.md` C2; `rtm-v3.md` §3 |
 | CI | required checks green before merge | see Actions history; the pin incident of 4 Dec in §6.7 | GitHub Actions |
 | AI use | every AI-assisted task logged with verification and the member's own modifications | log complete for M1–M3 | `docs/ai-usage-log.md` |
 
@@ -256,7 +258,7 @@ Not applicable: no subcontractors; third-party libraries are covered by 4.3 (SE4
 
 #### 5.2.4 Measure processes
 
-Process measures in `gqm.md`: commits per member since `m2-baseline` (`.mailmap` applied), PRs with a non-author approval, review time, defects by source and CAPA closure. Values for `m3-final` in `gqm.md` (B3).
+Process measures in `gqm.md`: commits per member since `m2-baseline` (`.mailmap` applied), PRs with a non-author approval, review time, defects by source and CAPA closure. Values in the final column of `gqm.md`.
 
 #### 5.2.5 Assess staff skill and knowledge
 
@@ -288,7 +290,8 @@ After every corrective action the full checks are repeated: the whole backend su
 - CA-20 was re-checked on the CI Python version before closure.
 - VA-03 was repeated 3 times on the final code.
 - VA-07 was run twice (before and after DF-VA07 fixes).
-- The measurement set of `test-execution.md` was repeated on `m3-final` (B0).
+- The measurement set of `test-execution.md` was taken on the freeze build `1f96903` and repeated on FINAL (`9515162`) after DF-SYS-02 to 04.
+- DF-SYS-02 to 04: each fix was re-tested with a real Groq key (`test-execution.md` §5, VA-02 real-key runs); DF-SYS-04 with 3 uploads.
 
 ### 6.5 Risk of fraud
 
@@ -305,7 +308,7 @@ Decisions and defects are recorded in the repository: PR descriptions and review
 3. **Verify.** A member other than the owner verifies closure (§4.1); the checks of §6.4 are repeated.
 4. **Prevent.** Where a cause can recur, a preventive action is added, e.g. the ruleset change after CA-09/CA-19, `.mailmap` for CA-05, the dependency pin after the CI incident of 4 Dec 2026.
 
-Status on the frozen build: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a process measure); of the M3 defects, DF-CI-01 and DF-R3-01 are closed and DF-API-01 is open (proposed CA-21 to CA-23, `test-execution.md` §6). The register itself is `audit-capa.md` (owner: Ahmad Uzair Shah).
+Status on FINAL: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a process measure). M3 defects: DF-SYS-01 to DF-SYS-04, DF-VA07-1 to 9, DF-CI-01 (CA-21) and DF-R3-01 (CA-22) are closed. DF-API-01 (CA-23) is open: it has no effect while there is one patient (D-12), and the fix (telling the UNIQUE violation apart from other integrity errors) is planned for when patients are added. DF-VA06-1 to 3 are open as proposed usability improvements for after M3 (`usability-va06.md`). Details in `test-execution.md` §6. The register itself is `audit-capa.md` (owner: Ahmad Uzair Shah).
 
 ## 7. SQA records
 
@@ -326,14 +329,14 @@ Status on the frozen build: 19 of CA-01 to CA-20 closed and 1 open (CA-05, a pro
 | GQM programme | `docs/m3/gqm.md` | Abubakar |
 | Final risk register | `docs/m3/risk-register.md` | Uzair |
 | Audit and CAPA closure | `docs/m3/audit-capa.md` | Uzair |
-| Architecture, design integrity (SE423) | `docs/m3/architecture.md`, `docs/m3/design-integrity.md` | Uzair, Hamid |
+| Architecture, design integrity (SE423) | `docs/m3/architecture.md`, `docs/m3/design-integrity.md` | Uzair, Abubakar |
 | AI usage | `docs/ai-usage-log.md` | all |
 | CI results | GitHub Actions run history | automatic |
 | Reviews | GitHub pull requests (descriptions, reviews, comments) | all |
-| Baselines | tags `m1-baseline`, `m2-baseline`, `m3-final` | Hamid |
+| Baselines | tags `m1-baseline`, `m2-baseline`, `m3-final`, `m3-submission` | Hamid |
 
 Records stay in the repository until the end of the course (SE431 M1, Table III). Raw measurement logs used to fill the documents are kept by the member who ran them and summarised with the exact commands in the documents.
 
 ### 7.2 Availability of records
 
-All records are in the repository `Hamid9211/auralis_semester_project` (branch `main` at tag `m3-final`) and on GitHub (PRs, Actions), available to all members and the instructor.
+All records are in the repository `Hamid9211/auralis_semester_project` (branch `main` at tag `m3-submission`) and on GitHub (PRs, Actions), available to all members and the instructor.
